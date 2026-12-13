@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Kākāpō's Advanced Calculus Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Macron-verified Latin Extended-A Typography: Lora (700) for headings + Inter for UI/body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* Phase 6 Mobile Ergonomics: uninterrupted vertical touch scrolling */
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #ecf7f2; /* Soft Pounamu / Aotearoa fern-mist */
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: pan-y !important;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Phase 2 Macron-Verified Headings: native Lora 700, zero faux-bold synthesis */
+        h1, h2, h3, .math-heading {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+        }
+
+        /* Phase 1 Botanical Pounamu + Mathematical Coordinate Grid */
+        .pounamu-grid {
+            background-color: #ecf7f2;
+            background-image:
+                radial-gradient(circle at 16% 14%, rgba(16, 185, 129, 0.13) 0%, transparent 45%),
+                radial-gradient(circle at 86% 82%, rgba(13, 148, 136, 0.13) 0%, transparent 50%),
+                linear-gradient(rgba(5, 150, 105, 0.085) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, rgba(5, 150, 105, 0.085) 1.5px, transparent 1.5px);
+            background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+            background-position: center center;
+            z-index: 0;
+        }
+
+        /* Gentle ambient animations */
+        .animate-float {
+            animation: float 4.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1) rotate(-1deg); }
+            50% { transform: translateY(-10px) scale(1.02) rotate(1deg); }
+            100% { transform: translateY(0px) scale(1) rotate(-1deg); }
+        }
+
+        .animate-bounce-fast {
+            animation: bounce-fast 0.55s infinite;
+        }
+        @keyframes bounce-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-16px); }
+        }
+
+        .animate-pulse-glow {
+            animation: pulse-glow 2.8s infinite alternate;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.16); }
+            100% { box-shadow: 0 10px 28px rgba(13, 148, 136, 0.30); }
+        }
+
+        /* Tactile buttons & QA Phase 6 touch-action hygiene */
+        .game-btn {
+            box-shadow: 0 4px 0px rgba(6, 78, 59, 0.16);
+            transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.12s ease, background-color 0.2s ease;
+            touch-action: pan-y !important;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(4px) !important;
+            box-shadow: 0 0px 0px rgba(6, 78, 59, 0.16) !important;
+        }
+        .level-locked {
+            filter: grayscale(100%) opacity(0.62);
+            pointer-events: none;
+        }
+
+        .error-shake {
+            animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+            40%, 60% { transform: translate3d(7px, 0, 0); }
+        }
+
+        .screen-container {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 100;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(var(--rot)); opacity: 0; }
+        }
+
+        /* Phase 7 Strict Mastery-Driven Progress Stars */
+        .star-earned {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px rgba(245, 158, 11, 0.72));
+            transform: scale(1.14);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-empty {
+            filter: grayscale(100%) opacity(0.32);
+            transform: scale(0.88);
+            transition: all 0.3s ease;
+        }
+
+        /* QA Phase 6 Mobile Scroll System */
+        .scroll-area, .scroll-area * {
+            touch-action: pan-y !important;
+        }
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area::-webkit-scrollbar { width: 9px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.08); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(5, 150, 105, 0.42);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        /* Phase 3 Amber Active Speech Halo */
+        .tts-active {
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.55) !important;
+            border-color: #d97706 !important;
+            transform: scale(1.012);
+            transition: all 0.22s ease-in-out;
+        }
+
+        /* Speech bubble pointer */
+        .speech-bubble { position: relative; }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 16px 16px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 22px 22px 0;
+            border-style: solid;
+            border-color: #a7f3d0 transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        .ambient-drift {
+            position: absolute;
+            opacity: 0.22;
+            animation: drift linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            filter: drop-shadow(0 3px 5px rgba(6, 78, 59, 0.1));
+        }
+        @keyframes drift {
+            from { transform: translateX(-18vw) translateY(8vh) rotate(0deg); }
+            to { transform: translateX(118vw) translateY(-8vh) rotate(360deg); }
+        }
+
+        .pounamu-halo {
+            position: absolute;
+            top: 4%;
+            right: 8%;
+            width: 170px;
+            height: 170px;
+            background: radial-gradient(circle, rgba(167, 243, 208, 0.65) 0%, rgba(153, 246, 228, 0.35) 55%, transparent 72%);
+            border-radius: 50%;
+            animation: pulse-halo 6s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes pulse-halo {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.18); }
+        }
+
+        .curve-sway {
+            display: inline-block;
+            animation: sway 4.5s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+        @keyframes sway {
+            0% { transform: rotate(-4deg) translateY(0); }
+            100% { transform: rotate(4deg) translateY(-8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pounamu Fern-Mist Botanical & Mathematical Coordinate Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden pounamu-grid" aria-hidden="true">
+        <div class="pounamu-halo"></div>
+        <div class="ambient-drift text-emerald-700 font-bold" style="top: 18%; animation-duration: 44s; font-size: 3.4rem;">🌿</div>
+        <div class="ambient-drift text-teal-700 font-bold" style="top: 42%; animation-duration: 58s; animation-delay: -18s; font-size: 3.2rem;">∞</div>
+        <div class="ambient-drift text-emerald-800 font-bold" style="top: 66%; animation-duration: 48s; animation-delay: -28s; font-size: 3.8rem;">∫</div>
+        <div class="absolute bottom-0 w-full h-1/3 bg-gradient-to-t from-emerald-200/35 to-transparent"></div>
+        <div class="absolute bottom-8 left-6 text-5xl sm:text-6xl curve-sway opacity-35 text-emerald-800 font-serif italic">ƒ(x)</div>
+        <div class="absolute bottom-6 right-8 text-6xl sm:text-7xl curve-sway opacity-30 text-teal-700" style="animation-delay: -2s;">∑</div>
+    </div>
+
+    <!-- 10 Solid-Geometry Aotearoa Native Wildlife SVGs (Zero <defs> / Gradient ID Collisions) -->
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-xl" aria-label="Kākāpō guardian">
+            <path d="M26,74 Q10,92 22,104 Q34,94 42,84 Z" fill="#3f6212"/>
+            <path d="M32,78 Q18,98 30,108 Q40,96 46,86 Z" fill="#4d7c0f"/>
+            <ellipse cx="62" cy="70" rx="34" ry="36" fill="#4d7c0f"/>
+            <ellipse cx="66" cy="72" rx="26" ry="29" fill="#65a30d"/>
+            <path d="M46,62 Q52,66 58,62 M64,68 Q70,72 76,68 M50,78 Q56,82 62,78 M68,84 Q74,88 80,84" stroke="#365314" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M42,54 C30,66 34,88 54,90 C62,78 56,58 42,54 Z" fill="#3f6212"/>
+            <path d="M44,60 C38,68 40,80 50,82" stroke="#84cc16" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle cx="66" cy="40" r="22" fill="#84cc16"/>
+            <ellipse cx="58" cy="40" rx="10" ry="12" fill="#bef264"/>
+            <ellipse cx="74" cy="40" rx="10" ry="12" fill="#bef264"/>
+            <circle cx="58" cy="39" r="3.2" fill="#1a2e05"/>
+            <circle cx="59" cy="38" r="1.1" fill="#ffffff"/>
+            <circle cx="74" cy="39" r="3.2" fill="#1a2e05"/>
+            <circle cx="75" cy="38" r="1.1" fill="#ffffff"/>
+            <path d="M61,44 L71,44 L66,55 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+            <path d="M58,48 L47,51 M58,51 L48,55 M74,48 L85,51 M74,51 L84,55" stroke="#ecfccb" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M52,103 L50,112 M46,112 L55,112 M72,103 L74,112 M69,112 L78,112" stroke="#78716c" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <template id="svg-kekeno">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Kekeno fur seal">
+            <path d="M12,84 C32,94 70,94 80,68 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 12,70 12,84 Z" fill="#4a4441"/>
+            <path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/>
+            <circle cx="65" cy="35" r="3.2" fill="#111"/>
+            <circle cx="66" cy="34" r="1" fill="#fff"/>
+            <circle cx="80" cy="32" r="3.8" fill="#1a1a1a"/>
+            <path d="M82,35 L95,40 M82,38 L93,45" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <template id="svg-kiwi">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Kiwi">
+            <path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="52" cy="55" rx="34" ry="25" fill="#5c4033"/>
+            <circle cx="27" cy="45" r="15" fill="#5c4033"/>
+            <path d="M14,50 Q6,65 3,82" stroke="#e8c39e" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+            <circle cx="22" cy="42" r="2.6" fill="#000"/>
+            <circle cx="22.8" cy="41.2" r="0.9" fill="#fff"/>
+        </svg>
+    </template>
+
+    <template id="svg-kereru">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Kererū wood pigeon">
+            <path d="M22,74 L10,92 L28,88 Z" fill="#1e293b"/>
+            <ellipse cx="48" cy="56" rx="28" ry="26" fill="#047857"/>
+            <path d="M46,44 C64,44 74,58 66,76 C54,82 42,74 46,44 Z" fill="#ffffff"/>
+            <circle cx="62" cy="32" r="15" fill="#065f46"/>
+            <circle cx="66" cy="30" r="2.8" fill="#dc2626"/>
+            <circle cx="66.6" cy="29.4" r="0.9" fill="#fff"/>
+            <path d="M76,30 L88,33 L76,36 Z" fill="#ea580c"/>
+            <path d="M44,80 L42,91 M38,91 L47,91 M56,80 L58,91 M54,91 L63,91" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <template id="svg-kea">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Kea alpine parrot">
+            <path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+            <path d="M20,60 L6,85 L26,75 Z" fill="#4d5e3c"/>
+            <ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/>
+            <path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/>
+            <circle cx="60" cy="35" r="18" fill="#5e6b45"/>
+            <path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#374151"/>
+            <circle cx="65" cy="32" r="2.6" fill="#000"/>
+            <circle cx="65.8" cy="31.2" r="0.9" fill="#fff"/>
+        </svg>
+    </template>
+
+    <template id="svg-whio">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Whio blue duck">
+            <ellipse cx="48" cy="60" rx="34" ry="23" fill="#475569"/>
+            <circle cx="73" cy="40" r="15" fill="#475569"/>
+            <path d="M64,54 Q74,76 38,80 Z" fill="#9a3412" opacity="0.75"/>
+            <path d="M85,36 Q98,40 87,45 Z" fill="#f8fafc"/>
+            <circle cx="76" cy="35" r="2.8" fill="#facc15"/>
+            <circle cx="76" cy="35" r="1.4" fill="#000"/>
+        </svg>
+    </template>
+
+    <template id="svg-tui">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Tūī">
+            <path d="M28,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#134e4a"/>
+            <circle cx="56" cy="56" r="6.5" fill="#ffffff"/>
+            <circle cx="64" cy="58" r="5" fill="#ffffff"/>
+            <circle cx="65" cy="35" r="2.3" fill="#000"/>
+            <circle cx="65.6" cy="34.4" r="0.8" fill="#fff"/>
+            <path d="M70,32 Q87,35 70,40 Z" fill="#111827"/>
+        </svg>
+    </template>
+
+    <template id="svg-ruru">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Ruru morepork owl">
+            <ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/>
+            <circle cx="50" cy="36" r="22" fill="#4A3020"/>
+            <circle cx="40" cy="36" r="8" fill="#FACC15"/>
+            <circle cx="60" cy="36" r="8" fill="#FACC15"/>
+            <circle cx="40" cy="36" r="3.2" fill="#000"/>
+            <circle cx="60" cy="36" r="3.2" fill="#000"/>
+            <path d="M46,45 L54,45 L50,54 Z" fill="#1f2937"/>
+        </svg>
+    </template>
+
+    <template id="svg-takahe">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Takahē">
+            <ellipse cx="45" cy="60" rx="34" ry="28" fill="#1d4ed8"/>
+            <path d="M25,52 Q45,42 62,56 Q45,70 25,52 Z" fill="#0d9488"/>
+            <ellipse cx="70" cy="40" rx="15" ry="18" fill="#1e3a8a"/>
+            <path d="M80,29 Q96,43 80,53 Z" fill="#dc2626"/>
+            <circle cx="75" cy="35" r="2.6" fill="#000"/>
+            <path d="M36,82 L36,95 M54,82 L54,95" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+    </template>
+
+    <template id="svg-piwakawaka">
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl" aria-label="Pīwakawaka fantail">
+            <path d="M42,55 C42,40 52,30 66,30 C76,30 81,40 76,55 C71,70 52,75 42,55 Z" fill="#8B5A2B"/>
+            <path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/>
+            <ellipse cx="56" cy="50" rx="14" ry="10" fill="#E6DCC8"/>
+            <path d="M76,45 L86,42 L79,50 Z" fill="#333"/>
+            <circle cx="66" cy="40" r="3" fill="#000"/>
+            <circle cx="67" cy="39" r="1" fill="#fff"/>
+            <path d="M45,55 C18,38 8,60 14,82 C30,72 45,75 55,65 Z" fill="#A08060"/>
+            <path d="M14,82 C25,87 45,86 55,75" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M50,70 L45,86 M56,70 L56,86" stroke="#333" stroke-width="2"/>
+        </svg>
+    </template>
+
+    <!-- Phase 6 Exact 320px 5-Control Utility Bar (44px + 4*28px + 4*4px = 172px; Desktop sm:w-12 sm:h-12) -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex items-center gap-1 sm:gap-2 pointer-events-auto">
+        <button id="btn-speed" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-[44px] h-[28px] sm:w-14 sm:h-12 flex items-center justify-center font-extrabold text-[11px] sm:text-sm border-2 sm:border-4 border-white shadow-md" title="Speech Pacing: Normal (0.96x)" aria-label="Cycle speech pacing">0.96x</button>
+        <button id="btn-sfx" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full w-[28px] h-[28px] sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md ring-2 ring-amber-300" title="Sound Effects: ON" aria-label="Toggle sound effects">🔔</button>
+        <button id="btn-music" type="button" data-silent-click="true" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-[28px] h-[28px] sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md opacity-80" title="Forest Music: OFF" aria-label="Toggle forest music">🎵</button>
+        <button id="btn-speech" type="button" data-silent-click="true" class="game-btn bg-cyan-600 hover:bg-cyan-500 text-white rounded-full w-[28px] h-[28px] sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md" title="Read Prompt Aloud" aria-label="Read prompt aloud">🔊</button>
+        <button id="btn-educator" type="button" data-silent-click="true" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-[28px] h-[28px] sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 sm:border-4 border-white shadow-md" title="Educator Notes &amp; Voice Settings" aria-label="Open Educator Notes">🧠</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-12 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-4 sm:p-6 rounded-3xl shadow-xl border-4 border-emerald-300 mb-3 sm:mb-4 text-center max-w-3xl mx-3 sm:mx-4 z-10 shrink-0 mt-1 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-400"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mb-2">
+                <!-- Flagship Kākāpō SVG Badge on Hub -->
+                <div id="hub-kakapo-badge" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 animate-float"></div>
+                <div class="text-center sm:text-left">
+                    <div class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-full px-3 py-0.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider mb-1">
+                        <span>🌿 Aotearoa STEM • Ages 10–12 (NZC L3–4)</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-900 pt-1.5 pb-0.5 drop-shadow-sm math-heading">Kākāpō's Advanced Calculus Journey</h1>
+                </div>
+            </div>
+            <p class="text-emerald-900 text-sm sm:text-lg font-semibold" id="hub-instruction">Kia ora, Junior Kaitiaki! Explore how calculus models changing ecosystems, motion, and energy across Aotearoa.</p>
+
+            <!-- Phase 7 Live Dual Progress Badge + QA Unlock All + Hub Reset -->
+            <div class="mt-3 pt-2.5 border-t border-emerald-100 flex flex-wrap items-center justify-center gap-2">
+                <span id="hub-progress-badge" class="bg-emerald-700 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow-sm">0 / 50 Concepts • 0 / 10 Stages</span>
+                <button id="btn-qa-unlock" type="button" class="game-btn bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-full">🔓 QA Unlock All: OFF</button>
+                <button id="btn-reset-hub" type="button" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full">↺ Reset Progress</button>
+            </div>
+        </div>
+
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 relative z-10 w-full max-w-5xl px-3 sm:px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-28 sm:pb-12 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-16 sm:pt-20 pointer-events-none">
+
+        <!-- Phase 6 Top-Left Stack capped at max-w-[40%] (128px @ 320px -> >= 36px clearance) -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 pointer-events-auto max-w-[40%] sm:max-w-[46%]">
+            <button id="btn-back" type="button" class="game-btn bg-rose-600 hover:bg-rose-500 text-white rounded-full px-3 py-1 sm:px-5 sm:py-2 font-extrabold text-xs sm:text-base border-2 sm:border-4 border-white whitespace-nowrap shadow-md">⬅️ Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-2 sm:px-3.5 py-0.5 sm:py-1.5 flex items-center gap-0.5 sm:gap-1.5 shadow-md border-2 border-emerald-300 min-h-[24px] sm:min-h-[40px]" aria-label="Stage mastery progress"></div>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start p-3 sm:p-6 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto mt-3 sm:mt-1">
+
+                <!-- Interactive Keyboard-Accessible Speech Bubble Prompt -->
+                <div id="instruction-box" role="button" tabindex="0" data-silent-click="true" title="Click, tap, or press Enter to listen to this field scenario" class="speech-bubble cursor-pointer bg-white p-4 sm:p-7 rounded-3xl shadow-lg border-4 sm:border-8 border-emerald-200 text-center w-full mb-6 sm:mb-8 transition-all duration-200 z-20 focus:outline-none focus:ring-4 focus:ring-emerald-400">
+                    <div class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-0.5 mb-2" id="level-stage-badge">Seed • Field Inquiry</div>
+                    <p id="level-instruction" class="text-base sm:text-2xl font-bold text-slate-800 leading-snug"></p>
+                </div>
+
+                <!-- Floating Native Wildlife Companion + Concept Visual Badge -->
+                <div class="flex flex-row items-center justify-center gap-3 sm:gap-6 mb-4 sm:mb-6 z-10">
+                    <div id="level-character" class="w-24 h-24 sm:w-36 sm:h-36 origin-bottom filter drop-shadow-xl shrink-0"></div>
+                    <div id="level-visual" class="bg-white/95 px-4 py-3 sm:px-7 sm:py-4 rounded-3xl shadow-md border-4 border-emerald-200 text-center flex flex-col items-center justify-center min-w-[130px] animate-pulse-glow">
+                        <div id="visual-icon" class="text-3xl sm:text-5xl mb-1"></div>
+                        <div id="visual-label" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-800"></div>
+                    </div>
+                </div>
+
+                <!-- Phase 3 Diagnostic Field Clue / Germane Schema Takeaway + Replay + Self-Paced Advance -->
+                <div id="feedback-banner" class="hidden w-full max-w-3xl mb-4 sm:mb-5 p-4 sm:p-5 rounded-2xl border-2 text-left shadow-md transition-all duration-200" aria-live="polite">
+                    <div class="flex items-start gap-2.5 sm:gap-3">
+                        <span id="feedback-icon" class="text-xl sm:text-2xl shrink-0 mt-0.5">🧭</span>
+                        <p id="feedback-text" class="flex-1 text-sm sm:text-base font-bold leading-snug"></p>
+                        <button id="btn-listen-feedback" type="button" data-silent-click="true" class="game-btn bg-white hover:bg-amber-50 text-emerald-900 border-2 border-emerald-300 rounded-xl w-10 h-10 sm:w-11 sm:h-11 shrink-0 flex items-center justify-center text-lg shadow-sm" title="Listen to feedback" aria-label="Listen to feedback">🔊</button>
+                    </div>
+                    <div id="feedback-advance-wrap" class="hidden mt-3 pt-3 border-t border-emerald-200 flex justify-end">
+                        <button id="btn-next-inquiry" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base px-5 py-2.5 rounded-full border-2 border-white shadow-md">Next Inquiry ➔</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pastel Option Cards with Individual Listen Toggle Buttons -->
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-3 sm:gap-4 shrink-0 px-1 sm:px-2"></div>
+
+            <!-- Phase 6 Explicit Bottom Scroll Cushion (45svh) -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Transition Overlay (Cleared Immediately via hideLoadingOverlayImmediate) -->
+        <div id="loading-overlay" class="absolute inset-0 bg-emerald-950/75 backdrop-blur-sm z-[55] hidden flex-col items-center justify-center transition-opacity duration-200 opacity-0 pointer-events-auto">
+            <div class="text-5xl sm:text-6xl animate-spin mb-3">🌿</div>
+            <h3 class="text-xl sm:text-3xl text-emerald-50 bg-emerald-800/95 px-7 py-3 rounded-full shadow-2xl border-4 border-emerald-400 math-heading">Next Field Observation...</h3>
+        </div>
+    </div>
+
+    <!-- STAGE SUCCESS MODAL -->
+    <div id="modal-success" role="dialog" aria-modal="true" aria-labelledby="success-title" class="absolute inset-0 bg-emerald-950/70 flex items-center justify-center z-[70] hidden backdrop-blur-sm pointer-events-auto">
+        <div class="bg-white p-6 sm:p-9 rounded-3xl shadow-2xl border-8 border-emerald-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-6xl sm:text-7xl mb-3 animate-bounce">🌿📈⭐</div>
+            <h2 class="text-2xl sm:text-4xl text-emerald-800 pt-1.5 pb-0.5 mb-2 math-heading" id="success-title">Ka pai, Junior Kaitiaki!</h2>
+            <p class="text-base sm:text-xl font-semibold text-slate-700 mb-6" id="success-msg">Expedition Complete! Your calculus schema is growing stronger.</p>
+            <button id="btn-next" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg sm:text-2xl py-3.5 px-8 rounded-full border-4 border-white w-full shadow-lg">Return to Map ➔</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL (Led by Flagship Kākāpō SVG) -->
+    <div id="modal-finale" role="dialog" aria-modal="true" aria-labelledby="finale-title" class="absolute inset-0 bg-emerald-950/80 flex items-center justify-center z-[70] hidden backdrop-blur-sm pointer-events-auto">
+        <div class="bg-white p-6 sm:p-9 rounded-3xl shadow-2xl border-8 border-amber-400 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 pounamu-grid opacity-30 pointer-events-none"></div>
+            <div id="finale-kakapo" class="w-28 h-28 sm:w-36 sm:h-36 mx-auto mb-2 relative z-10 animate-float"></div>
+            <h2 id="finale-title" class="text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-700 via-teal-700 to-amber-600 pt-1.5 pb-0.5 mb-2 relative z-10 math-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-base sm:text-lg font-semibold text-slate-700 mb-6 relative z-10">You completed all 50 Calculus Field Challenges alongside Kākāpō! You are a Master Measurer &amp; Kaitiaki of Aotearoa.</p>
+            <button id="btn-restart" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-lg sm:text-xl py-3.5 px-8 rounded-full border-4 border-white w-full shadow-xl relative z-10">Reset Progress &amp; Play Again</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR NOTES, SWELLER CITATIONS & VOICE SETTINGS MODAL -->
+    <div id="modal-educator" role="dialog" aria-modal="true" aria-labelledby="educator-title" class="absolute inset-0 bg-emerald-950/75 flex items-center justify-center z-[80] hidden backdrop-blur-sm pointer-events-auto">
+        <div class="bg-white p-5 sm:p-8 rounded-3xl shadow-2xl border-8 border-teal-500 max-w-3xl mx-3 sm:mx-4 transform transition-transform scale-90 max-h-[88vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 id="educator-title" class="text-2xl sm:text-3xl text-emerald-800 pt-1.5 pb-0.5 mb-4 text-center math-heading">Educator Notes: Sweller's CLT &amp; Audio Engine</h2>
+
+            <!-- Single-Voice Selector, Live Active Voice Badge & Calculus Test Read-Aloud -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label for="voice-select" class="text-sm sm:text-base font-extrabold text-emerald-900">🎙️ Continuous English Voice (NZ → AU → GB → US)</label>
+                    <span id="active-voice-badge" class="bg-teal-700 text-white text-xs font-bold px-2.5 py-1 rounded-full">Detecting voice...</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <select id="voice-select" class="flex-1 bg-white border-2 border-emerald-300 rounded-xl px-3 py-2 text-sm sm:text-base font-semibold text-slate-800 focus:outline-none focus:border-emerald-600"></select>
+                    <button id="btn-test-voice" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm sm:text-base px-4 py-2 rounded-xl border-2 border-white whitespace-nowrap">🔊 Test Read-Aloud</button>
+                </div>
+            </div>
+
+            <div class="text-slate-800 space-y-3.5 mb-5 text-sm sm:text-base font-medium leading-relaxed">
+                <p><strong>Target Cohort &amp; Curriculum Alignment:</strong> Designed for learners aged <strong>10–12 (New Zealand Curriculum Levels 3–4 / Years 6–8)</strong>, this Core 50 Pounamu journey scaffolds conceptual calculus—local linearity, rates of change, limits, derivatives, integrals, dynamic equilibrium, and engineering optimization—through authentic Aotearoa field scenarios.</p>
+
+                <p><strong>Cognitive Load Theory (CLT) Architecture:</strong></p>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li><strong>Managing Intrinsic Load (Element Interactivity):</strong> All 50 prompts sit within 19–27 words and sequence systematically across four stages: <em>Seed</em> (foundations) → <em>Sprout</em> (rates &amp; limits) → <em>Stem</em> (derivatives, integrals &amp; systems) → <em>Bloom</em> (optimization &amp; Kaitiakitanga).</li>
+                    <li><strong>Optimising Germane Load:</strong> Plausible real-world misconceptions with tightly balanced option lengths ($\le 15\%$ spread) eliminate guessing cues. Wrong answers deliver a diagnostic <em>Field Clue</em>, while mastery displays a self-paced <em>Schema Takeaway</em> so learners reflect without premature auto-advance truncation.</li>
+                    <li><strong>Respectful Te Reo Māori Literacy &amp; Seamless Audio:</strong> Authentic Te Reo Māori kupu with verified macrons appear visually across all screens, while the speech engine maintains zero-gap single-voice continuity (translating kupu naturally into English while preserving accent-tuned pronunciation for <em>Kākāpō</em>).</li>
+                </ul>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm space-y-2.5 text-slate-700">
+                    <p class="font-extrabold text-slate-900 uppercase tracking-wider">Peer-Reviewed CLT References</p>
+                    <p>1. Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline font-semibold break-all">https://doi.org/10.1007/s10648-019-09465-5</a></p>
+                    <p>2. Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline font-semibold break-all">https://doi.org/10.1023/A:1022193728205</a></p>
+                    <p>3. Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline font-semibold break-all">https://doi.org/10.1207/s15516709cog1202_4</a></p>
+                </div>
+            </div>
+
+            <button id="btn-close-educator" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base sm:text-xl py-3 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Return to Expedition</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. STATE, PACING & TIMER HYGIENE (PHASE 7)
+           ========================================================================= */
+        const SPEED_MODES = [
+            { label: "0.96x", name: "Normal", rate: 0.96 },
+            { label: "0.84x", name: "Steady", rate: 0.84 },
+            { label: "1.08x", name: "Brisk",  rate: 1.08 }
+        ];
+
+        const GameState = {
+            unlockedLevel: 1,
+            qaUnlockAll: false,
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            speedIndex: 0,
+            masteredConcepts: new Set(),
+            completedLevels: new Set(),
+            hasMasteredCurrentQuestion: false,
+            hasAdvancedCurrentQuestion: false,
+            isTransitioning: false,
+            pendingTimers: []
+        };
+
+        function scheduleSafeTimer(fn, delay) {
+            const id = window.setTimeout(() => {
+                GameState.pendingTimers = GameState.pendingTimers.filter(t => t !== id);
+                fn();
+            }, delay);
+            GameState.pendingTimers.push(id);
+            return id;
+        }
+
+        function clearPendingTimers() {
+            GameState.pendingTimers.forEach(id => window.clearTimeout(id));
+            GameState.pendingTimers = [];
+        }
+
+        function hideLoadingOverlayImmediate() {
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('opacity-0', 'hidden');
+            loader.classList.remove('flex');
+            GameState.isTransitioning = false;
+        }
+
+        /* =========================================================================
+           2. DECOUPLED TONE.JS AUDIO ENGINE (SFX INDEPENDENT OF FOREST MUSIC)
+           ========================================================================= */
+        const SoundManager = {
+            isSfxEnabled: true,
+            isMusicPlaying: false,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            async ensureStarted() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    if (!this.initialized) {
+                        this.init();
+                    }
+                    return true;
+                } catch (err) {
+                    console.warn("Tone.js autoplay policy handled safely:", err);
+                    return false;
+                }
+            },
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -14;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.04, decay: 0.28, sustain: 0.18, release: 0.9 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -10;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.25, sustain: 0, release: 0.18 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -10;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.25, decay: 0.35, sustain: 0.25, release: 1.1 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -26;
+
+                    const melodies = [
+                        [
+                            { time: "0:0:0", note: "E4", dur: "4n" },
+                            { time: "0:1:0", note: "B4", dur: "4n" },
+                            { time: "0:2:0", note: "G5", dur: "2n" }
+                        ],
+                        [
+                            { time: "0:0:0", note: "D4", dur: "4n" },
+                            { time: "0:1:0", note: "A4", dur: "4n" },
+                            { time: "0:2:0", note: "F#5", dur: "2n" }
+                        ]
+                    ];
+
+                    this.bgParts = melodies.map(mel => {
+                        const part = new Tone.Part((time, value) => {
+                            if (this.bgMusic) {
+                                this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            }
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = "1m";
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = "8m";
+                    this.bgParts[0].start("0m").stop("4m");
+                    this.bgParts[1].start("4m").stop("8m");
+                    Tone.Transport.bpm.value = 92;
+
+                    this.initialized = true;
+                } catch (err) {
+                    console.warn("Tone.js initialization handled safely:", err);
+                }
+            },
+
+            async playClick() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ok = await this.ensureStarted();
+                    if (ok && this.uiSynth) {
+                        this.uiSynth.triggerAttackRelease("G5", "32n");
+                    }
+                } catch (_) {}
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ok = await this.ensureStarted();
+                    if (ok && this.fxSynth) {
+                        const now = Tone.now();
+                        this.fxSynth.triggerAttackRelease(["D4", "F#4", "A4", "D5"], "8n", now);
+                    }
+                } catch (_) {}
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ok = await this.ensureStarted();
+                    if (ok && this.errorSynth) {
+                        this.errorSynth.triggerAttackRelease("C2", "8n");
+                    }
+                } catch (_) {}
+            },
+
+            toggleSfx() {
+                this.isSfxEnabled = !this.isSfxEnabled;
+                const btn = document.getElementById('btn-sfx');
+                if (!btn) return;
+                btn.textContent = this.isSfxEnabled ? '🔔' : '🔕';
+                btn.title = this.isSfxEnabled ? 'Sound Effects: ON' : 'Sound Effects: OFF';
+                btn.classList.toggle('ring-2', this.isSfxEnabled);
+                btn.classList.toggle('ring-amber-300', this.isSfxEnabled);
+                btn.classList.toggle('opacity-75', !this.isSfxEnabled);
+            },
+
+            async toggleMusic() {
+                try {
+                    const ok = await this.ensureStarted();
+                    if (!ok) return;
+                    const btn = document.getElementById('btn-music');
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        this.isMusicPlaying = false;
+                        if (btn) {
+                            btn.title = 'Forest Music: OFF';
+                            btn.classList.remove('ring-2', 'ring-amber-300');
+                            btn.classList.add('opacity-80');
+                        }
+                    } else {
+                        Tone.Transport.start();
+                        this.isMusicPlaying = true;
+                        if (btn) {
+                            btn.title = 'Forest Music: ON';
+                            btn.classList.add('ring-2', 'ring-amber-300');
+                            btn.classList.remove('opacity-80');
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Music toggle handled safely:", err);
+                }
+            }
+        };
+
+        /* =========================================================================
+           3. SINGLE-VOICE RESPECTFUL TE REO MĀORI & CALCULUS STEM SPEECH ENGINE
+           ========================================================================= */
+        const PREFERRED_FEMALE_NAMES = [
+            "Molly", "Aria", "Natasha", "Sonia", "Libby",
+            "Karen", "Catherine", "Hazel", "Samantha", "Victoria", "Moira", "Tessa"
+        ];
+
+        // Longest-key-first map using Unicode letter boundaries for smooth single-voice English narration
+        // while keeping Kākāpō accent-tuned separately.
+        const englishSpokenMap = [
+            ["Tino Pai Rawa Atu", "Outstanding achievement"],
+            ["Te Mana o te Wai", "the Health of the Water principle"],
+            ["Taranaki Maunga", "Mount Taranaki"],
+            ["Manawatū River", "Manawatu River"],
+            ["Waikato River", "Waikato River"],
+            ["Māhia Peninsula", "Mahia Peninsula"],
+            ["Junior Kaitiaki", "Junior Guardian"],
+            ["rimu mast fruit", "native forest berry crops"],
+            ["taonga species", "treasured native species"],
+            ["helps kaitiaki", "helps guardians"],
+            ["rimu seedling", "native forest seedling"],
+            ["Tūī sanctuary", "native songbird sanctuary"],
+            ["Papatūānuku's", "Mother Earth's"],
+            ["Kaitiakitanga", "environmental guardianship"],
+            ["kōwhai trees", "native yellow-blossom trees"],
+            ["tell kaitiaki", "tell guardians"],
+            ["a Kekeno's", "a New Zealand fur seal's"],
+            ["Whio thrive", "Blue ducks thrive"],
+            ["Whio stream", "blue duck stream"],
+            ["Tūī numbers", "native songbird numbers"],
+            ["Kiwi chicks", "native kiwi chicks"],
+            ["Papatūānuku", "Mother Earth"],
+            ["Aotearoa's", "New Zealand's"],
+            ["Lake Taupō", "Lake Taupo"],
+            ["Pīwakawaka", "fantail"],
+            ["Kiwi chick", "native kiwi chick"],
+            ["a Kiwi's", "a native kiwi's"],
+            ["a Kekeno", "a New Zealand fur seal"],
+            ["a Kererū", "a native wood pigeon"],
+            ["Kekeno's", "New Zealand fur seal's"],
+            ["Kaitiaki", "Guardian"],
+            ["kaitiaki", "guardians"],
+            ["Aotearoa", "New Zealand"],
+            ["the Kea", "the alpine parrot"],
+            ["Pounamu", "greenstone"],
+            ["Kia ora", "Hello"],
+            ["Rakiura", "Stewart Island"],
+            ["ngahere", "native forest"],
+            ["Kererū", "native wood pigeon"],
+            ["Kekeno", "New Zealand fur seal"],
+            ["kōwhai", "native yellow-blossom"],
+            ["Takahē", "native alpine rail"],
+            ["taonga", "native treasures"],
+            ["Ka pai", "Well done"],
+            ["Whenua", "land"],
+            ["a Kea", "an alpine parrot"],
+            ["Māori", "Maori"],
+            ["Whio", "blue duck"],
+            ["Ruru", "morepork owl"],
+            ["Kiwi", "native kiwi"],
+            ["Tūī", "native songbird"],
+            ["Kea", "alpine parrot"]
+        ];
+
+        const SpeechEngine = {
+            voices: [],
+            selectedVoice: null,
+            activeKey: null,
+            activeElement: null,
+            isSpeaking: false,
+
+            scoreVoice(voice) {
+                const lang = (voice.lang || "").toLowerCase();
+                const name = voice.name || "";
+                let score = 0;
+
+                if (lang.startsWith("en-nz")) score += 400;
+                else if (lang.startsWith("en-au")) score += 300;
+                else if (lang.startsWith("en-gb")) score += 200;
+                else if (lang.startsWith("en-us")) score += 100;
+                else if (lang.startsWith("en")) score += 50;
+                else return -1;
+
+                const femaleIdx = PREFERRED_FEMALE_NAMES.findIndex(n => name.toLowerCase().includes(n.toLowerCase()));
+                if (femaleIdx !== -1) {
+                    score += (60 - femaleIdx * 2);
+                } else if (/female|woman|girl/i.test(name)) {
+                    score += 30;
+                }
+                if (/male|david|mark|george|james|daniel|rishi|lee/i.test(name)) {
+                    score -= 40;
+                }
+                return score;
+            },
+
+            isNonRhoticVoice(voice) {
+                if (!voice) return true;
+                const lang = (voice.lang || "").toLowerCase();
+                const name = (voice.name || "").toLowerCase();
+                return lang.startsWith("en-nz") || lang.startsWith("en-au") || lang.startsWith("en-gb") || lang.startsWith("en-za") ||
+                       name.includes("molly") || name.includes("natasha") || name.includes("sonia") ||
+                       name.includes("libby") || name.includes("karen") || name.includes("catherine") ||
+                       name.includes("hazel");
+            },
+
+            updateVoiceBadge() {
+                const badge = document.getElementById('active-voice-badge');
+                if (!badge) return;
+                if (!this.selectedVoice) {
+                    badge.textContent = "System Default • Kaarkaarpaw";
+                    return;
+                }
+                const mode = this.isNonRhoticVoice(this.selectedVoice) ? "Kaarkaarpaw" : "Kaahkaahpoh";
+                badge.textContent = `${this.selectedVoice.lang} • ${mode}`;
+            },
+
+            populateSelector() {
+                const select = document.getElementById('voice-select');
+                if (!select) return;
+                select.innerHTML = '';
+                this.voices.forEach((voice, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(idx);
+                    opt.textContent = `${voice.name} (${voice.lang})`;
+                    if (this.selectedVoice && voice.name === this.selectedVoice.name && voice.lang === this.selectedVoice.lang) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+                this.updateVoiceBadge();
+            },
+
+            loadVoices() {
+                if (!('speechSynthesis' in window)) return;
+                const rawVoices = window.speechSynthesis.getVoices();
+                if (!rawVoices.length) return;
+
+                this.voices = rawVoices
+                    .filter(v => (v.lang || "").toLowerCase().startsWith("en"))
+                    .sort((a, b) => this.scoreVoice(b) - this.scoreVoice(a));
+
+                if (!this.selectedVoice && this.voices.length > 0) {
+                    this.selectedVoice = this.voices[0];
+                }
+                this.populateSelector();
+            },
+
+            sanitizeForSpeech(text) {
+                let safe = String(text || "");
+
+                // 1. Replace Te Reo Māori phrases & words (longest-key-first, Unicode letter boundaries)
+                for (const [kupu, english] of englishSpokenMap) {
+                    const escaped = kupu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    safe = safe.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "giu"), english);
+                }
+
+                // 2. Flagship Exception: Accent-tuned pronunciation for Kākāpō
+                const kakapoSpoken = this.isNonRhoticVoice(this.selectedVoice) ? "Kaarkaarpaw" : "Kaahkaahpoh";
+                safe = safe.replace(/Kākāpō/giu, kakapoSpoken);
+
+                // 3. Calculus STEM Notation Expansions
+                safe = safe
+                    .replace(/NZC\s*L3[–-]4/gi, "New Zealand Curriculum Levels 3 to 4")
+                    .replace(/NZC\s*Levels\s*3[–-]4/gi, "New Zealand Curriculum Levels 3 to 4")
+                    .replace(/\bCLT\b/g, "Cognitive Load Theory")
+                    .replace(/\bGPS\b/g, "G P S")
+                    .replace(/\bECG\b/g, "E C G")
+                    .replace(/d\(Height\)\/dt/gi, "d height over d t")
+                    .replace(/\bdy\/dx\b/gi, "d y over d x")
+                    .replace(/ƒ\(x\)/g, "f of x")
+                    .replace(/\bf\(x\)/g, "f of x")
+                    .replace(/\bm³\/s\b/g, "cubic metres per second")
+                    .replace(/\bkm\/h\b/g, "kilometres per hour")
+                    .replace(/\bm\/s\b/g, "metres per second")
+                    .replace(/\bT\+(\d+)\b/g, "T plus $1")
+                    .replace(/(\d+(?:\.\d+)?)%/g, "$1 percent")
+                    .replace(/\(\+\)/g, "positive")
+                    .replace(/\([–-]\)/g, "negative")
+                    .replace(/\(0\)/g, "zero")
+                    .replace(/–(\d+)/g, "minus $1")
+                    .replace(/\+(\d+)/g, "plus $1")
+                    .replace(/×/g, "times")
+                    .replace(/•/g, ",")
+                    .replace(/➔/g, "");
+
+                // 4. Hardened English Article Cleanup with U-Consonant Guard (uni/use/usu/one/eu)
+                safe = safe
+                    .replace(/\ban\s+(?=(New Zealand|blue duck|morepork|fantail|native|Mother Earth|Guardian|greenstone|mountain))/gi, (m) => (m[0] === 'A' ? 'A ' : 'a '))
+                    .replace(/\ba\s+(?=(?!(?:uni|use|usu|one|eu)[a-z]*\b)[aeiou])/gi, (m) => (m[0] === 'A' ? 'An ' : 'an '))
+                    .replace(/\b(a|an)\s+(New Zealand fur seals|native wood pigeons|blue ducks|morepork owls|fantails|alpine parrots|native songbirds)\b/gi, "$2");
+
+                return safe.trim();
+            },
+
+            clearHalo() {
+                if (this.activeElement) {
+                    this.activeElement.classList.remove('tts-active');
+                    this.activeElement = null;
+                }
+            },
+
+            stop() {
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (_) {}
+                this.clearHalo();
+                this.isSpeaking = false;
+                this.activeKey = null;
+            },
+
+            speak(text, highlightEl = null, key = null) {
+                if (!('speechSynthesis' in window)) return;
+                this.stop();
+                try {
+                    const utterance = new SpeechSynthesisUtterance(this.sanitizeForSpeech(text));
+                    if (this.selectedVoice) utterance.voice = this.selectedVoice;
+                    utterance.rate = SPEED_MODES[GameState.speedIndex].rate;
+                    utterance.pitch = 1.03;
+
+                    this.isSpeaking = true;
+                    this.activeKey = key || text;
+                    this.activeElement = highlightEl;
+
+                    utterance.onstart = () => {
+                        if (this.activeElement) this.activeElement.classList.add('tts-active');
+                    };
+                    utterance.onend = () => {
+                        this.clearHalo();
+                        this.isSpeaking = false;
+                        this.activeKey = null;
+                    };
+                    utterance.onerror = () => {
+                        this.clearHalo();
+                        this.isSpeaking = false;
+                        this.activeKey = null;
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                } catch (err) {
+                    console.warn("Speech synthesis handled safely:", err);
+                    this.stop();
+                }
+            },
+
+            toggleSpeak(text, highlightEl = null, key = null) {
+                const targetKey = key || text;
+                if (this.isSpeaking && this.activeKey === targetKey) {
+                    this.stop();
+                    return;
+                }
+                this.speak(text, highlightEl, targetKey);
+            }
+        };
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => SpeechEngine.loadVoices();
+            SpeechEngine.loadVoices();
+        }
+
+        /* =========================================================================
+           4. CORE 50 AOTEAROA CALCULUS CURRICULUM (CONCEPT IDs 1..50, BALANCED TRIADS)
+           All prompts: 20–26 words (strictly within 18–32)
+           All option triads: strictly <= 10% character spread (well inside +/-15%)
+           ========================================================================= */
+        const levelsData = [
+            {
+                id: 1,
+                title: "1. Seed: Static vs. Dynamic",
+                icon: "🌿",
+                stage: "Seed • Foundations of Change",
+                subject: "Static vs. Dynamic Systems",
+                characterId: "svg-kakapo",
+                questions: [
+                    {
+                        conceptId: 1,
+                        instruction: "As a Junior Kaitiaki tracking wildlife in Aotearoa, why does everyday static arithmetic struggle when measuring a soaring bird or rushing mountain river?",
+                        visualIcon: "🧭",
+                        visualLabel: "Static vs. Dynamic Systems",
+                        options: [
+                            "Static arithmetic measures fixed quantities, whereas natural ecosystems continuously change over time.",
+                            "Static arithmetic only handles whole numbers and cannot ever be used reliably outdoors in nature.",
+                            "Rivers and wild birds move far too quickly for any scientific measuring instrument to record them."
+                        ],
+                        correctAnswer: "Static arithmetic measures fixed quantities, whereas natural ecosystems continuously change over time.",
+                        hint: "Field Clue: Compare counting stationary items inside a supply box against measuring a quantity that shifts every second.",
+                        successMsg: "Schema Takeaway: Calculus models dynamic systems where quantities change continuously rather than sitting perfectly still."
+                    },
+                    {
+                        conceptId: 2,
+                        instruction: "Your conservation team uses calculus to monitor how a native forest recovers after predator control. What core question does calculus help you solve?",
+                        visualIcon: "📐",
+                        visualLabel: "Mathematics of Change",
+                        options: [
+                            "How fast a changing quantity shifts right now, and how much total change accumulates over time.",
+                            "How to round complicated forest measurements down to simple whole numbers for neat wall charts.",
+                            "How to freeze living ecosystems in place so plant and bird numbers remain completely unchanging."
+                        ],
+                        correctAnswer: "How fast a changing quantity shifts right now, and how much total change accumulates over time.",
+                        hint: "Field Clue: Think of the two core jobs of studying change—finding instantaneous speed right now and total accumulated growth.",
+                        successMsg: "Schema Takeaway: Calculus acts as a precision lens for change, measuring both instantaneous rates and cumulative totals."
+                    },
+                    {
+                        conceptId: 3,
+                        instruction: "Mapping a straight wetland boardwalk takes one simple slope measurement. Why do the curved volcanic flanks of Taranaki Maunga require calculus tools instead?",
+                        visualIcon: "🌋",
+                        visualLabel: "Constant vs. Changing Slope",
+                        options: [
+                            "The volcano's steepness shifts continuously from base to summit, so no single slope fits it.",
+                            "Volcanic rock heats up metal measuring tapes and bends straight rulers along every hillside.",
+                            "Curved mountain slopes have zero steepness anywhere because only straight lines can tilt up."
+                        ],
+                        correctAnswer: "The volcano's steepness shifts continuously from base to summit, so no single slope fits it.",
+                        hint: "Field Clue: Compare walking up a straight wooden ramp with uniform tilt against climbing Taranaki Maunga's curving flanks.",
+                        successMsg: "Schema Takeaway: Straight lines have one constant slope, whereas smooth curves have continuously changing steepness."
+                    },
+                    {
+                        conceptId: 4,
+                        instruction: "Each Monday you measure a rimu seedling's height, yet the tree grows nonstop between visits. What mathematical type of change is this growth?",
+                        visualIcon: "🌱",
+                        visualLabel: "Discrete vs. Continuous Change",
+                        options: [
+                            "Continuous change, because height rises smoothly through every tiny fraction of a second.",
+                            "Discrete jump change, because forest seedlings grow only during weekly ruler measurements.",
+                            "Constant zero change, because tiny weekly height gains are too small to count as growth."
+                        ],
+                        correctAnswer: "Continuous change, because height rises smoothly through every tiny fraction of a second.",
+                        hint: "Field Clue: Ask whether the rimu seedling pauses between your Monday checks or grows smoothly without interruption.",
+                        successMsg: "Schema Takeaway: Continuous change progresses smoothly through every instant, even when scientists sample it weekly."
+                    },
+                    {
+                        conceptId: 5,
+                        instruction: "Which Aotearoa science mission directly requires calculus to model smooth curved paths, changing speeds, and shifting energy across every second of operation?",
+                        visualIcon: "🛰️",
+                        visualLabel: "Applied Calculus in Aotearoa",
+                        options: [
+                            "Modelling the curved trajectory and changing fuel mass of a rocket launched from Māhia Peninsula.",
+                            "Sorting clean glass jars by colour inside a community recycling shed on a rainy weekend morning.",
+                            "Counting the exact number of straight wooden fence posts stacked neatly beside a paddock gate."
+                        ],
+                        correctAnswer: "Modelling the curved trajectory and changing fuel mass of a rocket launched from Māhia Peninsula.",
+                        hint: "Field Clue: Look for the mission where velocity, altitude, and fuel mass are all changing continuously along a curved path.",
+                        successMsg: "Schema Takeaway: Aerospace engineers rely on calculus whenever speed, direction, and mass change together along curves."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "2. Seed: Curves & Linearity",
+                icon: "🔍",
+                stage: "Seed • Zooming Into Curves",
+                subject: "Local Linearity & Tangents",
+                characterId: "svg-kekeno",
+                questions: [
+                    {
+                        conceptId: 6,
+                        instruction: "When you zoom all the way into a curved GPS coastal track on a field tablet, what shape does that microscopic section resemble?",
+                        visualIcon: "🔍",
+                        visualLabel: "Local Linearity",
+                        options: [
+                            "A nearly straight line segment matching the exact direction of the curve at that location.",
+                            "A sharp stepped zigzag staircase with ninety-degree corners appearing at every map pixel.",
+                            "A completely horizontal flat line regardless of which direction the coastline bends next."
+                        ],
+                        correctAnswer: "A nearly straight line segment matching the exact direction of the curve at that location.",
+                        hint: "Field Clue: Imagine magnifying a smooth circular hoop until only a one-millimetre arc fills your entire screen.",
+                        successMsg: "Schema Takeaway: Local linearity means every smooth curve looks straight when zoomed in tightly—the foundation of derivatives."
+                    },
+                    {
+                        conceptId: 7,
+                        instruction: "Papatūānuku is an enormous sphere, yet a sports pitch in Wellington appears completely flat. How does local linearity explain this everyday observation?",
+                        visualIcon: "🌎",
+                        visualLabel: "Curvature of Papatūānuku",
+                        options: [
+                            "A field spans such a tiny fraction of Earth's vast curve that it appears locally flat to us.",
+                            "Earth's gravity bends sunlight downward so curved sports turf always looks perfectly level.",
+                            "Planetary curvature only happens across deep oceans and vanishes completely on solid land."
+                        ],
+                        correctAnswer: "A field spans such a tiny fraction of Earth's vast curve that it appears locally flat to us.",
+                        hint: "Field Clue: Compare a 100-metre rugby pitch against Earth's 40,000-kilometre circumference.",
+                        successMsg: "Schema Takeaway: Tiny sections of a giant sphere behave nearly identically to flat planes—local linearity at planetary scale."
+                    },
+                    {
+                        conceptId: 8,
+                        instruction: "To measure a winding Kekeno coastal trail accurately, you link short straight GPS segments between markers. How can you make your estimate closer?",
+                        visualIcon: "🗺️",
+                        visualLabel: "Polygonal Approximation",
+                        options: [
+                            "Add more markers closer together so shorter straight segments hug every coastal bend tightly.",
+                            "Keep only two markers at the start and finish so extra bends cannot complicate measurements.",
+                            "Replace winding shoreline sections with large squares that cut directly out across the water."
+                        ],
+                        correctAnswer: "Add more markers closer together so shorter straight segments hug every coastal bend tightly.",
+                        hint: "Field Clue: Watch what happens to the gaps between your straight line segments and the winding path as each segment shrinks.",
+                        successMsg: "Schema Takeaway: Chaining shorter straight segments shrinks geometric error and approaches a curve's true length."
+                    },
+                    {
+                        conceptId: 9,
+                        instruction: "A Kekeno dives smoothly along a curved underwater arc. If a straight tangent line skims that curve at one point, what does it reveal?",
+                        visualIcon: "📐",
+                        visualLabel: "Tangent Line Direction",
+                        options: [
+                            "The exact heading and dive slope of the seal at that single instant along its curved arc.",
+                            "The average ocean trench depth calculated across the entire length of the rocky shoreline.",
+                            "The total underwater distance the seal will swim over the next three hours of foraging."
+                        ],
+                        correctAnswer: "The exact heading and dive slope of the seal at that single instant along its curved arc.",
+                        hint: "Field Clue: A tangent line just kisses a curve at one point, sharing the curve's instantaneous direction right there.",
+                        successMsg: "Schema Takeaway: A tangent line captures the exact direction and steepness of any smooth curve at one specific instant."
+                    },
+                    {
+                        conceptId: 10,
+                        instruction: "Why do marine scientists divide a curved harbour bay into dozens of narrow straight-edged strips when mapping a protected Kekeno sanctuary area?",
+                        visualIcon: "🧩",
+                        visualLabel: "Decomposing Curved Shapes",
+                        options: [
+                            "Straight strips have simple area formulas, and summing many thin strips fits the bay closely.",
+                            "Curved bays randomly expand and shrink each minute unless locked inside rectangular map grids.",
+                            "Marine charts must ignore natural curves and display every coastal inlet as straight boxes."
+                        ],
+                        correctAnswer: "Straight strips have simple area formulas, and summing many thin strips fits the bay closely.",
+                        hint: "Field Clue: Consider why splitting one irregular curve into many tiny straight shapes turns a hard problem into simple arithmetic.",
+                        successMsg: "Schema Takeaway: Slicing complex curves into tiny straight-edged pieces makes irregular natural shapes measurable."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "3. Sprout: Speed & Acceleration",
+                icon: "⚡",
+                stage: "Sprout • Rates of Change",
+                subject: "Velocity & Acceleration",
+                characterId: "svg-kiwi",
+                questions: [
+                    {
+                        conceptId: 11,
+                        instruction: "A courier van covers 60 kilometres in one hour through hilly roads. Why does its speedometer rarely stay fixed at 60 km/h throughout?",
+                        visualIcon: "⚡",
+                        visualLabel: "Average vs. Instant Speed",
+                        options: [
+                            "The speedometer shows instant speed each second, while 60 km/h is only the overall average.",
+                            "Electronic speedometers lose accuracy whenever vehicles climb hills or pause at intersections.",
+                            "Average trip speed and instant speed always match unless a vehicle stops for twenty minutes."
+                        ],
+                        correctAnswer: "The speedometer shows instant speed each second, while 60 km/h is only the overall average.",
+                        hint: "Field Clue: Compare your reading at one exact second at a crossing against total trip distance divided by total time.",
+                        successMsg: "Schema Takeaway: Average rate summarizes a whole journey, while instantaneous rate measures speed at one exact moment."
+                    },
+                    {
+                        conceptId: 12,
+                        instruction: "Coasting down a smooth Wellington cycleway hill, your bicycle speed climbs every single second. What mathematical change is happening to your motion?",
+                        visualIcon: "🚴",
+                        visualLabel: "Positive Acceleration",
+                        options: [
+                            "Positive acceleration, because your velocity itself increases continuously as gravity pulls.",
+                            "Zero velocity, because rolling downhill without pedalling means no net force acts on wheels.",
+                            "Negative distance, because travelling downward subtracts metres from your total bike ride."
+                        ],
+                        correctAnswer: "Positive acceleration, because your velocity itself increases continuously as gravity pulls.",
+                        hint: "Field Clue: Notice that both your position and your speed number are increasing every second you roll downhill.",
+                        successMsg: "Schema Takeaway: Acceleration is the rate of change of velocity—how rapidly speed itself is rising or falling."
+                    },
+                    {
+                        conceptId: 13,
+                        instruction: "Kiwi chick A gains 15 grams daily, while chick B gains 10 grams Monday, 20 Tuesday, and 30 Wednesday. How do their rates compare?",
+                        visualIcon: "📈",
+                        visualLabel: "Constant vs. Variable Rate",
+                        options: [
+                            "Chick A shows a constant growth rate, whereas chick B shows an accelerating rate of growth.",
+                            "Chick A shows zero biological growth because its daily mass increase remains the same value.",
+                            "Chick B shows a constant linear rate because its total body mass rises every single morning."
+                        ],
+                        correctAnswer: "Chick A shows a constant growth rate, whereas chick B shows an accelerating rate of growth.",
+                        hint: "Field Clue: Compare whether the daily gain stays steady at 15 grams or grows larger from one day to the next.",
+                        successMsg: "Schema Takeaway: A constant rate creates a straight-line graph, whereas an accelerating rate bends the graph upward."
+                    },
+                    {
+                        conceptId: 14,
+                        instruction: "To measure a Kiwi's exact sprinting speed crossing a trail camera, why compare two frames taken just 0.01 seconds apart instead of ten seconds?",
+                        visualIcon: "📸",
+                        visualLabel: "Shrinking Time Intervals",
+                        options: [
+                            "Over 0.01 seconds the bird's pace barely shifts, revealing its true instantaneous velocity.",
+                            "Fast shutter intervals physically slow the running bird down to a uniform walking speed.",
+                            "Long ten-second intervals capture sharper instant speeds because the bird covers more trail."
+                        ],
+                        correctAnswer: "Over 0.01 seconds the bird's pace barely shifts, revealing its true instantaneous velocity.",
+                        hint: "Field Clue: Think why a tiny time gap prevents sudden turns or pauses from hiding the bird's speed at that moment.",
+                        successMsg: "Schema Takeaway: Shrinking the measurement interval toward zero isolates true instantaneous velocity."
+                    },
+                    {
+                        conceptId: 15,
+                        instruction: "An electric commuter train smoothly brakes approaching Wellington Station, dropping from 80 km/h to zero. How does calculus classify this motion?",
+                        visualIcon: "🚆",
+                        visualLabel: "Negative Acceleration",
+                        options: [
+                            "Negative acceleration, because forward velocity decreases steadily toward zero while braking.",
+                            "Backward reverse motion, because any negative rate means the train is travelling in reverse.",
+                            "Instantaneous stillness, because smooth braking removes all time elapsed along the platform."
+                        ],
+                        correctAnswer: "Negative acceleration, because forward velocity decreases steadily toward zero while braking.",
+                        hint: "Field Clue: The train still rolls forward toward the station even though its speed value is decreasing each second.",
+                        successMsg: "Schema Takeaway: Negative acceleration describes slowing down—showing how mathematical signs encode direction of change."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "4. Sprout: Accumulation",
+                icon: "🌧️",
+                stage: "Sprout • Summing Small Pieces",
+                subject: "Cumulative Totals & Slices",
+                characterId: "svg-kereru",
+                questions: [
+                    {
+                        conceptId: 16,
+                        instruction: "A rain gauge in a Kererū forest reserve collects 0.2 millimetres of drizzle every minute. How do hydrologists calculate total storm rainfall?",
+                        visualIcon: "🌧️",
+                        visualLabel: "Cumulative Rainfall",
+                        options: [
+                            "By accumulating all the tiny per-minute drizzle layers across the entire storm duration.",
+                            "By recording only the single wettest minute and discarding all earlier rainfall readings.",
+                            "By dividing the gauge cylinder height by wind speed measured above the forest canopy."
+                        ],
+                        correctAnswer: "By accumulating all the tiny per-minute drizzle layers across the entire storm duration.",
+                        hint: "Field Clue: Every minute adds a thin layer of water; total depth comes from summing every layer across the storm.",
+                        successMsg: "Schema Takeaway: Accumulation totals continuous small rates over time to measure the complete outcome."
+                    },
+                    {
+                        conceptId: 17,
+                        instruction: "Your school's rooftop solar panels generate low power at dawn, peak power at noon, and low power at dusk. How is daily energy found?",
+                        visualIcon: "☀️",
+                        visualLabel: "Variable Solar Accumulation",
+                        options: [
+                            "By summing the changing power output across small time slices from sunrise until sunset.",
+                            "By multiplying noon's peak output by twenty-four hours as if bright sunlight never faded.",
+                            "By subtracting morning power from afternoon power to measure leftover rooftop electricity."
+                        ],
+                        correctAnswer: "By summing the changing power output across small time slices from sunrise until sunset.",
+                        hint: "Field Clue: Because power output varies hour by hour, summing thin time slices captures all energy produced.",
+                        successMsg: "Schema Takeaway: Whenever a rate varies over time, adding up thin slices reveals the true accumulated total."
+                    },
+                    {
+                        conceptId: 18,
+                        instruction: "You need the exact surface area of a curved wetland pond on a sanctuary map. Why do narrow rectangles outperform one wide square box?",
+                        visualIcon: "🏞️",
+                        visualLabel: "Narrow Area Strips",
+                        options: [
+                            "Narrow strips follow curved banks tightly, leaving far smaller unmeasured gaps at the edges.",
+                            "Narrow strips always contain zero area, which automatically cancels every rounding error.",
+                            "One wide square stretches itself automatically to match irregular pond shorelines perfectly."
+                        ],
+                        correctAnswer: "Narrow strips follow curved banks tightly, leaving far smaller unmeasured gaps at the edges.",
+                        hint: "Field Clue: Picture packing wide blocks versus thin strips inside a curved pond—which hugs the shoreline closer?",
+                        successMsg: "Schema Takeaway: Thinner rectangular strips shrink edge gaps, letting sums approximate any curved area accurately."
+                    },
+                    {
+                        conceptId: 19,
+                        instruction: "When ecologists model a Kererū swooping smoothly between kōwhai trees, why do they freeze motion at one exact millisecond in their equations?",
+                        visualIcon: "⏸️",
+                        visualLabel: "Instantaneous Snapshot",
+                        options: [
+                            "Freezing one instant finds exact forces and speed before summing instants across the swoop.",
+                            "Because heavy wood pigeons pause completely mid-air for one millisecond between wingbeats.",
+                            "Because calculus equations stop functioning whenever flight time lasts longer than one second."
+                        ],
+                        correctAnswer: "Freezing one instant finds exact forces and speed before summing instants across the swoop.",
+                        hint: "Field Clue: Think how inspecting one crisp frame of high-speed video helps explain the forces driving the whole flight.",
+                        successMsg: "Schema Takeaway: Calculus links frozen moments and full journeys—analyzing single instants and summing them back together."
+                    },
+                    {
+                        conceptId: 20,
+                        instruction: "Rainwater enters a sanctuary tank at 5 litres per minute while bird troughs draw 2 litres per minute. What happens across ten minutes?",
+                        visualIcon: "🪣",
+                        visualLabel: "Net Accumulation",
+                        options: [
+                            "The tank gains a net 30 litres because inflow exceeds outflow by 3 litres every minute.",
+                            "The tank gains 70 litres because inflow and outflow rates always add together positively.",
+                            "The tank level stays unchanged because simultaneous inflow and outflow always cancel out."
+                        ],
+                        correctAnswer: "The tank gains a net 30 litres because inflow exceeds outflow by 3 litres every minute.",
+                        hint: "Field Clue: Subtract outflow (2) from inflow (5) to get net change per minute, then accumulate over ten minutes.",
+                        successMsg: "Schema Takeaway: Net accumulation tracks total inflow minus total outflow—essential for water and energy budgeting."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "5. Sprout: Limits",
+                icon: "🎯",
+                stage: "Sprout • Approaching Targets",
+                subject: "Limits & Infinitesimals",
+                characterId: "svg-kea",
+                questions: [
+                    {
+                        conceptId: 21,
+                        instruction: "A Kea hops halfway across a 4-metre alpine log, then half the remaining distance, repeating endlessly. What exact value do its hops approach?",
+                        visualIcon: "🎯",
+                        visualLabel: "Concept of a Limit",
+                        options: [
+                            "The 4-metre far end of the log, getting arbitrarily close without ever overshooting it.",
+                            "Infinite metres, because adding an endless list of hops always produces infinite distance.",
+                            "Zero metres, because halving each step pulls the hopping bird back toward its start point."
+                        ],
+                        correctAnswer: "The 4-metre far end of the log, getting arbitrarily close without ever overshooting it.",
+                        hint: "Field Clue: Add the hops: 2 + 1 + 0.5 + 0.25... Watch what exact target number that running total approaches.",
+                        successMsg: "Schema Takeaway: A limit is the exact target value a sequence approaches as steps become infinitely small."
+                    },
+                    {
+                        conceptId: 22,
+                        instruction: "Each metre of native wetland reeds halves stormwater sediment. As muddy runoff flows through many metres, what target does sediment concentration approach?",
+                        visualIcon: "💧",
+                        visualLabel: "Asymptotic Limits",
+                        options: [
+                            "It approaches a limit of zero, growing cleaner with every extra metre of reed filtration.",
+                            "It drops below zero, turning muddy water into negative particles of pure mountain snow.",
+                            "It stops falling after two metres because fractions cannot shrink smaller than one-quarter."
+                        ],
+                        correctAnswer: "It approaches a limit of zero, growing cleaner with every extra metre of reed filtration.",
+                        hint: "Field Clue: Halve 100% repeatedly: 50%, 25%, 12.5%, 6.25%... What target value does that decay steadily approach?",
+                        successMsg: "Schema Takeaway: Asymptotic limits model real ecological filtration that gets closer and closer to zero."
+                    },
+                    {
+                        conceptId: 23,
+                        instruction: "Compare a static spark jumping a lab gap against a Fiordland glacier carving a valley over centuries. How do their rates compare?",
+                        visualIcon: "⏱️",
+                        visualLabel: "Timescales of Change",
+                        options: [
+                            "The spark is a near-instant rate spike, while glacial erosion is a slow continuous rate.",
+                            "Both unfold at identical mathematical rates because calculus treats all timescales equally.",
+                            "The glacier moves faster because larger heavy masses always have higher rates of change."
+                        ],
+                        correctAnswer: "The spark is a near-instant rate spike, while glacial erosion is a slow continuous rate.",
+                        hint: "Field Clue: Contrast the microsecond timescale of an electrical spark against thousands of years of flowing ice.",
+                        successMsg: "Schema Takeaway: Calculus models change across every timescale, from microsecond sparks to geological millennia."
+                    },
+                    {
+                        conceptId: 24,
+                        instruction: "Inscribe a triangle, square, pentagon, and 1,000-sided polygon inside a hoop. As the side count climbs toward infinity, what shape is the limit?",
+                        visualIcon: "⭕",
+                        visualLabel: "Polygons Approaching a Circle",
+                        options: [
+                            "A smooth circle, because adding tiny equal sides blends sharp corners into a true curve.",
+                            "A straight vertical line, because extra polygon sides flatten every angle completely open.",
+                            "A three-pointed star, because every polygon retains the sharp vertices of the first shape."
+                        ],
+                        correctAnswer: "A smooth circle, because adding tiny equal sides blends sharp corners into a true curve.",
+                        hint: "Field Clue: Picture each straight polygon side becoming microscopic as the total number of sides grows huge.",
+                        successMsg: "Schema Takeaway: Limits turn infinite sequences of simple straight polygons into exact curved geometry."
+                    },
+                    {
+                        conceptId: 25,
+                        instruction: "When computing instantaneous speed, why do mathematicians take the limit as elapsed time approaches zero instead of dividing distance directly by zero?",
+                        visualIcon: "⚠️",
+                        visualLabel: "Avoiding Division by Zero",
+                        options: [
+                            "Dividing by zero is undefined, whereas limits reveal the exact speed approached near zero.",
+                            "Zero seconds takes too long for classroom laptops to compute during physics experiments.",
+                            "Distance divided directly by zero always equals 100% regardless of how fast objects move."
+                        ],
+                        correctAnswer: "Dividing by zero is undefined, whereas limits reveal the exact speed approached near zero.",
+                        hint: "Field Clue: Remember why arithmetic forbids dividing any number by 0—limits inspect values arbitrarily close to 0 instead.",
+                        successMsg: "Schema Takeaway: Limits bypass division by zero cleanly, unlocking exact instantaneous rates of change."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "6. Sprout: Slopes & Curves",
+                icon: "⛰️",
+                stage: "Sprout • Gradients & Curvature",
+                subject: "Measuring Steepness",
+                characterId: "svg-whio",
+                questions: [
+                    {
+                        conceptId: 26,
+                        instruction: "Why does a trampers' track climbing an alpine ridge carry a much larger mathematical gradient than a flat valley boardwalk across wetland flats?",
+                        visualIcon: "⛰️",
+                        visualLabel: "Gradient = Rise / Run",
+                        options: [
+                            "Gradient equals vertical rise over horizontal run, and the ridge gains far more height.",
+                            "Gradient records only the compass direction of a trail regardless of elevation change.",
+                            "Flat valley trails have higher gradients because walkers move forward much more quickly."
+                        ],
+                        correctAnswer: "Gradient equals vertical rise over horizontal run, and the ridge gains far more height.",
+                        hint: "Field Clue: Think of gradient as 'rise divided by run'—vertical elevation gained for every metre forward.",
+                        successMsg: "Schema Takeaway: Gradient quantifies steepness precisely by comparing vertical rise against horizontal run."
+                    },
+                    {
+                        conceptId: 27,
+                        instruction: "Whio thrive in fast, oxygenated mountain streams where the rocky riverbed drops steeply. How does steeper riverbed gradient influence stream water velocity?",
+                        visualIcon: "🌊",
+                        visualLabel: "Channel Gradient & Flow",
+                        options: [
+                            "A steeper downward gradient boosts gravitational pull along the bed, accelerating flow.",
+                            "Steeper mountain channels slow water down because gravity pulls straight into boulders.",
+                            "Mountain water flows at identical velocity whether the riverbed drops steeply or lies flat."
+                        ],
+                        correctAnswer: "A steeper downward gradient boosts gravitational pull along the bed, accelerating flow.",
+                        hint: "Field Clue: Compare pouring water down a sharply tilted chute versus pouring it across a level tabletop.",
+                        successMsg: "Schema Takeaway: Steeper negative elevation gradients drive faster currents—linking slope geometry to Whio habitat."
+                    },
+                    {
+                        conceptId: 28,
+                        instruction: "At the very highest crest of a smooth rollercoaster hill, right before the track plunges downward, what is the track's instantaneous slope?",
+                        visualIcon: "🎢",
+                        visualLabel: "Zero Slope at Peaks",
+                        options: [
+                            "Zero, because for one exact instant the track finishes climbing and has not dropped yet.",
+                            "Maximum positive infinity, because the highest crest always has the steepest upward tilt.",
+                            "Negative ten, because gravity pulls every coaster car downhill before reaching the peak."
+                        ],
+                        correctAnswer: "Zero, because for one exact instant the track finishes climbing and has not dropped yet.",
+                        hint: "Field Clue: As slope shifts smoothly from positive (climbing) to negative (dropping), what number sits right between?",
+                        successMsg: "Schema Takeaway: Wherever a smooth curve reaches a peak or valley bottom, its instantaneous slope equals zero."
+                    },
+                    {
+                        conceptId: 29,
+                        instruction: "Aerospace engineers use calculus to curve aircraft wings and wind turbine blades smoothly. What does tracking slope at every point accomplish?",
+                        visualIcon: "✈️",
+                        visualLabel: "Aerodynamic Curvature",
+                        options: [
+                            "It models smooth airflow over the curve to maximize upward lift and minimize air drag.",
+                            "It flattens every wing surface so oncoming air bounces away at sharp ninety-degree turns.",
+                            "It eliminates wind tunnel testing by allowing curved wings to fly without air pressure."
+                        ],
+                        correctAnswer: "It models smooth airflow over the curve to maximize upward lift and minimize air drag.",
+                        hint: "Field Clue: Gradual slope changes keep airflow hugging a wing cleanly instead of breaking into turbulent drag.",
+                        successMsg: "Schema Takeaway: Calculus optimizes engineered curves—from turbines to wings—by shaping slopes point by point."
+                    },
+                    {
+                        conceptId: 30,
+                        instruction: "Why do Aotearoa highway engineers build gradual spiral transition curves on alpine passes instead of joining straight lanes to sudden tight bends?",
+                        visualIcon: "🛣️",
+                        visualLabel: "Safe Transition Curves",
+                        options: [
+                            "Gradual curvature changes keep sideways forces smooth and safe for vehicles at speed.",
+                            "Sudden sharp corners require less asphalt and make mountain roads too cheap to maintain.",
+                            "Car steering wheels physically lock up unless highway curves bend at sharp right angles."
+                        ],
+                        correctAnswer: "Gradual curvature changes keep sideways forces smooth and safe for vehicles at speed.",
+                        hint: "Field Clue: Contrast easing gently into a sweeping bend against jerking the steering wheel abruptly at highway speed.",
+                        successMsg: "Schema Takeaway: Controlling how smoothly curvature changes keeps high-speed roads and railways safe."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "7. Stem: Derivatives",
+                icon: "📈",
+                stage: "Stem • Differential Calculus",
+                subject: "Instantaneous Rates",
+                characterId: "svg-tui",
+                questions: [
+                    {
+                        conceptId: 31,
+                        instruction: "In differential calculus, when a researcher computes the derivative dy/dx of a changing quantity, what exact information does that derivative deliver?",
+                        visualIcon: "📈",
+                        visualLabel: "The Derivative (dy/dx)",
+                        options: [
+                            "The instantaneous rate of change—exactly how fast the quantity shifts at one moment.",
+                            "The grand total amount accumulated from the start of the experiment until the finish.",
+                            "The fixed starting value recorded before any motion or natural growth had ever begun."
+                        ],
+                        correctAnswer: "The instantaneous rate of change—exactly how fast the quantity shifts at one moment.",
+                        hint: "Field Clue: Link 'derivative' to a speedometer needle right this second rather than the total odometer distance.",
+                        successMsg: "Schema Takeaway: A derivative extracts the exact instantaneous rate of change from any continuous function."
+                    },
+                    {
+                        conceptId: 32,
+                        instruction: "Tracking crews plot an Electron rocket's altitude curve over time. What physical quantity does the derivative d(Height)/dt show at T+45 seconds?",
+                        visualIcon: "🚀",
+                        visualLabel: "Velocity = d(Height)/dt",
+                        options: [
+                            "The rocket's exact upward velocity in m/s at the 45-second mark after liftoff.",
+                            "The total mass of liquid oxygen fuel remaining inside the upper booster tank.",
+                            "The straight horizontal distance from the launchpad to the nearest coastal bay."
+                        ],
+                        correctAnswer: "The rocket's exact upward velocity in m/s at the 45-second mark after liftoff.",
+                        hint: "Field Clue: Height is position in metres; the rate at which position changes each second is velocity in m/s.",
+                        successMsg: "Schema Takeaway: Velocity is the time derivative of position—converting an altitude curve into exact speed."
+                    },
+                    {
+                        conceptId: 33,
+                        instruction: "Rangers graph Tūī numbers inside a predator-free sanctuary across ten years. Where on that population curve is the derivative highest?",
+                        visualIcon: "🐦",
+                        visualLabel: "Peak Growth Derivative",
+                        options: [
+                            "Where the curve climbs most steeply upward, marking the fastest annual chick boom.",
+                            "Where the curve flattens horizontally at the sanctuary's full carrying capacity.",
+                            "At Year Zero, where total bird numbers sit lowest right beside the horizontal axis."
+                        ],
+                        correctAnswer: "Where the curve climbs most steeply upward, marking the fastest annual chick boom.",
+                        hint: "Field Clue: Remember that the derivative equals the slope of the curve—find the steepest upward section.",
+                        successMsg: "Schema Takeaway: A steep positive derivative signals rapid growth, while a flat zero derivative shows stability."
+                    },
+                    {
+                        conceptId: 34,
+                        instruction: "Before a Cook Strait southerly gale strikes, a weather buoy detects a sharply negative derivative for air pressure. What does that sign indicate?",
+                        visualIcon: "🌡️",
+                        visualLabel: "Negative Derivatives",
+                        options: [
+                            "Air pressure is falling rapidly right now, signalling an approaching storm system.",
+                            "Sea-surface temperature across Cook Strait has dropped below zero degrees Celsius.",
+                            "The buoy's barometer sensor has failed and is transmitting random negative digits."
+                        ],
+                        correctAnswer: "Air pressure is falling rapidly right now, signalling an approaching storm system.",
+                        hint: "Field Clue: A positive (+) derivative means a quantity is rising; a negative (–) derivative means it is dropping.",
+                        successMsg: "Schema Takeaway: The derivative's sign immediately tells scientists whether a system is rising (+), falling (–), or steady (0)."
+                    },
+                    {
+                        conceptId: 35,
+                        instruction: "How are differentiation (finding derivatives) and integration (finding integrals) connected by the Fundamental Theorem of Calculus across all STEM fields?",
+                        visualIcon: "⚖️",
+                        visualLabel: "Inverse Operations",
+                        options: [
+                            "They are inverse operations that reverse each other, like multiplication and division.",
+                            "They are two different vocabulary words describing the same rounding estimation step.",
+                            "They apply to separate math branches and can never be combined inside one problem."
+                        ],
+                        correctAnswer: "They are inverse operations that reverse each other, like multiplication and division.",
+                        hint: "Field Clue: Moving from total distance to speed (derivative) and back from speed to total distance (integral) undoes the step.",
+                        successMsg: "Schema Takeaway: The Fundamental Theorem of Calculus unites rates (derivatives) and totals (integrals) as inverse partners."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "8. Stem: Integrals",
+                icon: "∫",
+                stage: "Stem • Integral Calculus",
+                subject: "Area & Accumulation",
+                characterId: "svg-ruru",
+                questions: [
+                    {
+                        conceptId: 36,
+                        instruction: "While a derivative measures how rapidly a quantity changes at one instant, what does a definite integral compute across a time interval?",
+                        visualIcon: "∫",
+                        visualLabel: "The Definite Integral",
+                        options: [
+                            "The total accumulated quantity built up across that entire chosen interval.",
+                            "The single steepest spike of speed occurring halfway through the experiment.",
+                            "The count of rounding errors made while recording decimal field measurements."
+                        ],
+                        correctAnswer: "The total accumulated quantity built up across that entire chosen interval.",
+                        hint: "Field Clue: Think of 'integrate' as bringing together every small slice of change into one complete total.",
+                        successMsg: "Schema Takeaway: Integration sums continuous rates across an interval to recover the exact accumulated total."
+                    },
+                    {
+                        conceptId: 37,
+                        instruction: "If you plot a cyclist's changing speed (vertical axis) against elapsed time (horizontal axis), what does the shaded area beneath that curve equal?",
+                        visualIcon: "📊",
+                        visualLabel: "Area Under a Rate Curve",
+                        options: [
+                            "The total distance the cyclist travelled across the entire duration of the ride.",
+                            "The rider's peak heart rate measured during the steepest uphill sprint section.",
+                            "The combined mass of the bicycle frame and helmet weighed in whole kilograms."
+                        ],
+                        correctAnswer: "The total distance the cyclist travelled across the entire duration of the ride.",
+                        hint: "Field Clue: Multiply the axis units together: (kilometres per hour) × (hours) yields what physical measurement?",
+                        successMsg: "Schema Takeaway: Area under a rate curve equals total accumulated change—the core visual insight of integrals."
+                    },
+                    {
+                        conceptId: 38,
+                        instruction: "To calculate the surface area of an irregularly curved alpine lake, ecologists slice it into ultra-thin rectangular strips and add them. What method is this?",
+                        visualIcon: "🏞️",
+                        visualLabel: "Riemann Strip Integration",
+                        options: [
+                            "Numerical integration, where summing narrower strips approaches the lake's exact area.",
+                            "Differentiation, which measures how rapidly surface water evaporates every single hour.",
+                            "Static square estimation, assuming every alpine lake in Aotearoa has straight borders."
+                        ],
+                        correctAnswer: "Numerical integration, where summing narrower strips approaches the lake's exact area.",
+                        hint: "Field Clue: Adding up thin rectangular strips (width × height) to fill an irregular curve is the visual heart of integration.",
+                        successMsg: "Schema Takeaway: Summing thinner and thinner Riemann strips converts irregular boundaries into exact area integrals."
+                    },
+                    {
+                        conceptId: 39,
+                        instruction: "A rocket burns fuel fastest at liftoff and more slowly in thin upper air. How do engineers determine total fuel burned during ascent?",
+                        visualIcon: "⛽",
+                        visualLabel: "Integrating Variable Flow",
+                        options: [
+                            "By integrating the varying burn rate continuously from liftoff until engine cutoff.",
+                            "By multiplying liftoff burn rate by total flight time as if air density never thinned.",
+                            "By recording only the final second of fuel flow right before main engine shutdown."
+                        ],
+                        correctAnswer: "By integrating the varying burn rate continuously from liftoff until engine cutoff.",
+                        hint: "Field Clue: Because fuel burn rate shifts continuously with altitude, only an integral sums the changing flow accurately.",
+                        successMsg: "Schema Takeaway: Integrals accurately total any resource—fuel, water, or electricity—whose flow rate varies over time."
+                    },
+                    {
+                        conceptId: 40,
+                        instruction: "Hospital ECG and pulse monitors graph blood flow rate through an artery across one heartbeat. Why do clinicians integrate that wave curve?",
+                        visualIcon: "💓",
+                        visualLabel: "Cardiac Flow Integrals",
+                        options: [
+                            "To calculate the exact total volume of oxygen-rich blood pumped with each heartbeat.",
+                            "To keep the patient's pulse rate locked permanently steady whenever they stand up.",
+                            "To calculate the patient's standing height in centimetres without a measuring tape."
+                        ],
+                        correctAnswer: "To calculate the exact total volume of oxygen-rich blood pumped with each heartbeat.",
+                        hint: "Field Clue: Flow is a rate (millilitres per second); integrating that rate across one beat yields total blood volume.",
+                        successMsg: "Schema Takeaway: Integrating arterial flow curves lets doctors measure blood volume per heartbeat non-invasively."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "9. Stem: Aotearoa Systems",
+                icon: "🌊",
+                stage: "Stem • Multi-Variable Modelling",
+                subject: "Water, Weather & Orbits",
+                characterId: "svg-takahe",
+                questions: [
+                    {
+                        conceptId: 41,
+                        instruction: "Upholding Te Mana o te Wai, hydrologists integrate the Waikato River's changing flow rate (m³/s) across twenty-four hours. What does this integral yield?",
+                        visualIcon: "🌊",
+                        visualLabel: "Te Mana o te Wai • Discharge",
+                        options: [
+                            "Total river discharge—the exact volume of freshwater passing downstream that day.",
+                            "The dissolved ocean salt concentration measured fifty kilometres off the coastline.",
+                            "The geological age of volcanic bedrock sitting deep beneath the river's main channel."
+                        ],
+                        correctAnswer: "Total river discharge—the exact volume of freshwater passing downstream that day.",
+                        hint: "Field Clue: Flow rate in m³/s integrated across time in seconds yields total freshwater volume in cubic metres.",
+                        successMsg: "Schema Takeaway: Calculus helps kaitiaki monitor sustainable freshwater volumes, actively honouring Te Mana o te Wai."
+                    },
+                    {
+                        conceptId: 42,
+                        instruction: "At Lake Taupō's control gates, inflow enters at +140 m³/s while hydro turbines release –140 m³/s. What is the net rate of lake-level change?",
+                        visualIcon: "⚡",
+                        visualLabel: "Dynamic Equilibrium",
+                        options: [
+                            "Zero, because inflow and outflow balance in dynamic equilibrium despite rapid flow.",
+                            "Plus 280 m³/s upward, because both moving water streams add height to the reservoir.",
+                            "Undefined, because hydro turbines cannot generate power while rivers feed the lake."
+                        ],
+                        correctAnswer: "Zero, because inflow and outflow balance in dynamic equilibrium despite rapid flow.",
+                        hint: "Field Clue: Combine inflow (+140) and outflow (–140) to compute the net derivative of stored lake volume.",
+                        successMsg: "Schema Takeaway: Dynamic equilibrium occurs when opposite rates balance to zero—central to climate and hydro systems."
+                    },
+                    {
+                        conceptId: 43,
+                        instruction: "MetService supercomputers forecast Aotearoa storms by linking air pressure gradients directly to wind acceleration. Which calculus tool models these interacting changes?",
+                        visualIcon: "⛈️",
+                        visualLabel: "Differential Equations",
+                        options: [
+                            "Differential equations, linking physical quantities directly to their rates of change.",
+                            "Static geometry tables, assuming wind velocity stays identical across both islands.",
+                            "Simple tally charts, counting passing clouds without measuring pressure or heat."
+                        ],
+                        correctAnswer: "Differential equations, linking physical quantities directly to their rates of change.",
+                        hint: "Field Clue: Weather physics links quantities (pressure, heat) to their own derivatives (rates of change)—called differential equations.",
+                        successMsg: "Schema Takeaway: Differential equations power weather forecasting by coupling changing pressures, temperatures, and winds."
+                    },
+                    {
+                        conceptId: 44,
+                        instruction: "Why do Earth-observing satellites follow smooth curved elliptical orbits instead of flying away in straight lines into deep outer space?",
+                        visualIcon: "🪐",
+                        visualLabel: "Orbital Curvature & Gravity",
+                        options: [
+                            "Gravity pulls inward continuously, accelerating and bending straight motion into orbit.",
+                            "Invisible magnetic rails in upper space physically guide satellites along fixed hoops.",
+                            "Orbiting satellites lose all forward velocity once they climb above Earth's clouds."
+                        ],
+                        correctAnswer: "Gravity pulls inward continuously, accelerating and bending straight motion into orbit.",
+                        hint: "Field Clue: Calculus proved how constant inward gravitational acceleration bends forward velocity into a smooth closed curve.",
+                        successMsg: "Schema Takeaway: Orbits balance forward velocity with continuous inward gravitational acceleration—solved by calculus."
+                    },
+                    {
+                        conceptId: 45,
+                        instruction: "On predator-free Rakiura and offshore sanctuary islands, Kākāpō breeding surges during rimu mast fruit years. How do rangers model multi-year recovery?",
+                        visualIcon: "🌿",
+                        visualLabel: "Population Dynamics",
+                        options: [
+                            "By modelling birth and survival rates as coupled derivatives to forecast population curves.",
+                            "By assuming bird numbers double every week regardless of food supply or island habitat.",
+                            "By counting surviving birds once per century so temporary breeding booms are excluded."
+                        ],
+                        correctAnswer: "By modelling birth and survival rates as coupled derivatives to forecast population curves.",
+                        hint: "Field Clue: Population change equals birth rate minus mortality rate—two interacting rates tracked across years.",
+                        successMsg: "Schema Takeaway: Conservationists use coupled rate models to plan sanctuary capacity and protect taonga species."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                title: "10. Bloom: Master Measurer",
+                icon: "👑",
+                stage: "Bloom • Applied Leadership",
+                subject: "Optimization & Synthesis",
+                characterId: "svg-piwakawaka",
+                questions: [
+                    {
+                        conceptId: 46,
+                        instruction: "Designing Wellington wind turbines, longer blades sweep more air, yet heavier blades spin slower. How does calculus locate the highest-efficiency blade length?",
+                        visualIcon: "🌬️",
+                        visualLabel: "Engineering Optimization",
+                        options: [
+                            "Optimization finds the exact blade length where net power's derivative equals zero.",
+                            "Engineers build infinitely long blades because heavier carbon fibre never adds drag.",
+                            "Engineers install tiny short blades so gusty wind passes straight past the generator."
+                        ],
+                        correctAnswer: "Optimization finds the exact blade length where net power's derivative equals zero.",
+                        hint: "Field Clue: Recall Level 6—at the exact peak of an efficiency curve, what value does the slope (derivative) reach?",
+                        successMsg: "Schema Takeaway: Calculus optimization pinpoints the exact peak where competing trade-offs maximize performance."
+                    },
+                    {
+                        conceptId: 47,
+                        instruction: "A regenerating native forest's stored-carbon curve climbs steeply at first, then flattens at mature canopy height. What does that flat slope tell kaitiaki?",
+                        visualIcon: "🌲",
+                        visualLabel: "Total vs. Rate in Carbon Sinks",
+                        options: [
+                            "Mature trees retain all stored carbon, while the annual rate of new capture has slowed.",
+                            "Mature forests release 100% of their stored carbon and turn back into bare pasture.",
+                            "Mature trees shrink backward in total height whenever their growth derivative nears zero."
+                        ],
+                        correctAnswer: "Mature trees retain all stored carbon, while the annual rate of new capture has slowed.",
+                        hint: "Field Clue: Separate the curve's total height (stored carbon) from its slope (rate of new carbon absorbed each year).",
+                        successMsg: "Schema Takeaway: Distinguishing a curve's height (total) from its slope (rate) prevents major errors in climate analysis."
+                    },
+                    {
+                        conceptId: 48,
+                        instruction: "A flood-warning team knows how fast the Manawatū River is flowing each hour and needs total volume expected by midnight. Which tool solves this?",
+                        visualIcon: "🧭",
+                        visualLabel: "Selecting the Calculus Tool",
+                        options: [
+                            "Integration, summing predicted flow rates across the hours until midnight for total volume.",
+                            "Differentiation, taking a derivative to convert river flow rate into coastal wind speed.",
+                            "Static box multiplication, assuming storm river flow stays frozen at one constant value."
+                        ],
+                        correctAnswer: "Integration, summing predicted flow rates across the hours until midnight for total volume.",
+                        hint: "Field Clue: You already know the changing rate (m³/s) and need the total accumulated water volume over time.",
+                        successMsg: "Schema Takeaway: Moving from a known changing rate to a cumulative total is always an integration problem."
+                    },
+                    {
+                        conceptId: 49,
+                        instruction: "Across rockets, rivers, heartbeats, and Kākāpō sanctuaries, what single universal strategy lets calculus solve complex curved problems across science?",
+                        visualIcon: "✨",
+                        visualLabel: "Universal Calculus Strategy",
+                        options: [
+                            "Slice continuous change into tiny linear pieces, analyze each one, and sum them back up.",
+                            "Ignore small curved shifts and assume every natural ecosystem moves in rigid straight lines.",
+                            "Replace precise field data with rough guesses whenever scientific graphs bend into curves."
+                        ],
+                        correctAnswer: "Slice continuous change into tiny linear pieces, analyze each one, and sum them back up.",
+                        hint: "Field Clue: Combine both halves of calculus—zooming into tiny straight slices and adding those slices back into a whole.",
+                        successMsg: "Schema Takeaway: Slicing continuous change into simple linear pieces and summing them back up is calculus's core superpower."
+                    },
+                    {
+                        conceptId: 50,
+                        instruction: "As a Junior Kaitiaki practising Kaitiakitanga with calculus thinking, how can rates of change and accumulation help you safeguard Aotearoa's future?",
+                        visualIcon: "👑",
+                        visualLabel: "Kaitiakitanga & Systems Thinking",
+                        options: [
+                            "By spotting trends early, forecasting tipping points, and balancing water, energy, and wildlife.",
+                            "By memorizing isolated formulas without ever comparing them to real environmental data.",
+                            "By waiting until ecosystem changes stop completely before starting scientific monitoring."
+                        ],
+                        correctAnswer: "By spotting trends early, forecasting tipping points, and balancing water, energy, and wildlife.",
+                        hint: "Field Clue: Consider how reading both speed of change and cumulative totals equips guardians to act wisely and early.",
+                        successMsg: "Schema Takeaway: Calculus equips Junior Kaitiaki to read nature's patterns early and care for Aotearoa with precision."
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+           5. UI RENDERING, FISHER-YATES SHUFFLING & MASTERY LIFECYCLE
+           ========================================================================= */
+        function shuffleArray(items) {
+            const copy = [...items];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function mountSvgTemplate(containerId, templateId) {
+            const target = document.getElementById(containerId);
+            const tpl = document.getElementById(templateId);
+            if (!target || !tpl) return;
+            target.innerHTML = '';
+            target.appendChild(tpl.content.cloneNode(true));
+        }
+
+        function burstPounamuConfetti(x, y) {
+            const symbols = ['🌿', '∞', '📈', '✨', '∫', '⭐', '📐'];
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-3xl sm:text-4xl drop-shadow-md font-bold text-emerald-600';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 75 + Math.random() * 145;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+
+                document.body.appendChild(particle);
+                scheduleSafeTimer(() => particle.remove(), 920);
+            }
+        }
+
+        function countMasteredInLevel(level) {
+            return level.questions.reduce((acc, q) => acc + (GameState.masteredConcepts.has(q.conceptId) ? 1 : 0), 0);
+        }
+
+        function updateHubProgressBadge() {
+            const badge = document.getElementById('hub-progress-badge');
+            if (!badge) return;
+            const totalConcepts = levelsData.reduce((acc, lvl) => acc + lvl.questions.length, 0);
+            const masteredCount = GameState.masteredConcepts.size;
+            const completedCount = GameState.completedLevels.size;
+            badge.textContent = `${masteredCount} / ${totalConcepts} Concepts • ${completedCount} / ${levelsData.length} Stages`;
+        }
+
+        function renderHub() {
+            updateHubProgressBadge();
+            const container = document.getElementById('map-nodes');
+            if (!container) return;
+            container.innerHTML = '';
+
+            levelsData.forEach((level) => {
+                const isLocked = !GameState.qaUnlockAll && level.id > GameState.unlockedLevel;
+                const masteredInStage = countMasteredInLevel(level);
+                const isStageComplete = masteredInStage === level.questions.length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-5 rounded-3xl border-4 border-white text-left flex items-center gap-3.5 sm:gap-4 w-full ${isLocked ? 'bg-slate-200 level-locked text-slate-400' : 'bg-white/95 hover:bg-emerald-50 shadow-md'}`;
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'text-4xl sm:text-5xl drop-shadow-sm shrink-0';
+                iconDiv.textContent = isLocked ? '🔒' : level.icon;
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = 'flex-1 min-w-0';
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'text-base sm:text-xl text-slate-800 truncate math-heading';
+                titleDiv.textContent = level.title;
+
+                const metaRow = document.createElement('div');
+                metaRow.className = 'flex flex-wrap items-center gap-2 mt-1';
+
+                const subjSpan = document.createElement('span');
+                subjSpan.className = `text-xs sm:text-sm font-extrabold uppercase tracking-wider ${isLocked ? 'text-slate-400' : 'text-emerald-700'}`;
+                subjSpan.textContent = isLocked ? 'Locked Expedition' : level.subject;
+                metaRow.appendChild(subjSpan);
+
+                if (!isLocked) {
+                    const pill = document.createElement('span');
+                    pill.className = isStageComplete
+                        ? 'bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full'
+                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full';
+                    pill.textContent = isStageComplete ? `5/5 Mastered` : `${masteredInStage}/5 Concepts`;
+                    metaRow.appendChild(pill);
+                }
+
+                bodyDiv.appendChild(titleDiv);
+                bodyDiv.appendChild(metaRow);
+                btn.appendChild(iconDiv);
+                btn.appendChild(bodyDiv);
+
+                if (!isLocked) {
+                    btn.addEventListener('click', () => {
+                        if (GameState.isTransitioning) return;
+                        SoundManager.playClick();
+                        loadLevel(level);
+                    });
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMasteryStars(level) {
+            const progressContainer = document.getElementById('level-progress');
+            if (!progressContainer || !level) return;
+            progressContainer.innerHTML = '';
+            level.questions.forEach((q) => {
+                const star = document.createElement('span');
+                star.textContent = '⭐';
+                const mastered = GameState.masteredConcepts.has(q.conceptId);
+                star.className = `text-sm sm:text-lg ${mastered ? 'star-earned' : 'star-empty'}`;
+                progressContainer.appendChild(star);
+            });
+        }
+
+        function showFeedbackBanner(type, text, showAdvanceBtn = false, isLastQuestion = false) {
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const msg = document.getElementById('feedback-text');
+            const advanceWrap = document.getElementById('feedback-advance-wrap');
+            const nextBtn = document.getElementById('btn-next-inquiry');
+            if (!banner || !icon || !msg || !advanceWrap || !nextBtn) return;
+
+            banner.classList.remove('hidden', 'bg-amber-50', 'border-amber-300', 'text-amber-950', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+            if (type === 'hint') {
+                banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+                icon.textContent = '🧭';
+            } else {
+                banner.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+                icon.textContent = '✨';
+            }
+            msg.textContent = text;
+
+            if (showAdvanceBtn) {
+                advanceWrap.classList.remove('hidden');
+                nextBtn.textContent = isLastQuestion ? 'Complete Stage ➔' : 'Next Inquiry ➔';
+                nextBtn.disabled = false;
+            } else {
+                advanceWrap.classList.add('hidden');
+            }
+        }
+
+        function hideFeedbackBanner() {
+            const banner = document.getElementById('feedback-banner');
+            const advanceWrap = document.getElementById('feedback-advance-wrap');
+            if (banner) banner.classList.add('hidden');
+            if (advanceWrap) advanceWrap.classList.add('hidden');
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            hideFeedbackBanner();
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            renderMasteryStars(level);
+
+            document.getElementById('level-stage-badge').textContent = `${level.stage} • Concept #${currentQ.conceptId} (${GameState.currentQuestionIndex + 1}/${level.questions.length})`;
+            document.getElementById('level-instruction').textContent = currentQ.instruction;
+            document.getElementById('visual-icon').textContent = currentQ.visualIcon;
+            document.getElementById('visual-label').textContent = currentQ.visualLabel;
+
+            mountSvgTemplate('level-character', level.characterId);
+            const charContainer = document.getElementById('level-character');
+            charContainer.className = 'w-24 h-24 sm:w-36 sm:h-36 origin-bottom filter drop-shadow-xl shrink-0 animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+
+            const cardThemes = [
+                'bg-emerald-50 border-emerald-400 text-emerald-950 hover:bg-emerald-100',
+                'bg-teal-50 border-teal-400 text-teal-950 hover:bg-teal-100',
+                'bg-amber-50 border-amber-400 text-amber-950 hover:bg-amber-100'
+            ];
+
+            // Phase 4 Fisher-Yates shuffle on every render
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            shuffledOptions.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full rounded-2xl sm:rounded-3xl transition-all duration-200';
+
+                const answerBtn = document.createElement('button');
+                answerBtn.type = 'button';
+                answerBtn.dataset.role = 'option-answer';
+                answerBtn.className = `game-btn flex-1 ${cardThemes[idx % cardThemes.length]} font-bold text-sm sm:text-lg py-3.5 px-4 sm:py-4 sm:px-5 rounded-2xl sm:rounded-3xl border-4 text-left h-auto min-h-[70px] whitespace-normal break-words leading-snug flex items-center shadow-md`;
+
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = opt;
+                answerBtn.appendChild(labelSpan);
+
+                answerBtn.addEventListener('click', () => checkAnswer(opt, level, answerBtn));
+
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.dataset.silentClick = 'true';
+                listenBtn.className = 'game-btn bg-white hover:bg-emerald-50 text-emerald-800 border-4 border-emerald-300 rounded-2xl sm:rounded-3xl w-12 sm:w-14 shrink-0 flex items-center justify-center text-lg sm:text-xl shadow-md';
+                listenBtn.setAttribute('aria-label', 'Listen to option');
+                listenBtn.title = 'Listen to this option';
+                listenBtn.textContent = '🔊';
+                listenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    SpeechEngine.toggleSpeak(opt, row, `opt-${currentQ.conceptId}-${idx}`);
+                });
+
+                row.appendChild(answerBtn);
+                row.appendChild(listenBtn);
+                optionsContainer.appendChild(row);
+            });
+
+            document.getElementById('level-playarea').scrollTop = 0;
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.hasMasteredCurrentQuestion || GameState.isTransitioning) return;
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const answerBtns = document.getElementById('level-options').querySelectorAll('button[data-role="option-answer"]');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.hasMasteredCurrentQuestion = true;
+                GameState.masteredConcepts.add(currentQ.conceptId);
+                SoundManager.playSuccess();
+
+                answerBtns.forEach(b => { b.disabled = true; });
+                btnElement.className = "game-btn flex-1 bg-emerald-600 border-emerald-700 text-white font-extrabold text-sm sm:text-lg py-3.5 px-4 sm:py-4 sm:px-5 rounded-2xl sm:rounded-3xl border-4 text-left h-auto min-h-[70px] whitespace-normal break-words leading-snug flex items-center shadow-xl scale-[1.012] transition-transform duration-200";
+
+                // Update mastery star immediately upon concept mastery
+                renderMasteryStars(level);
+                if (countMasteredInLevel(level) === level.questions.length) {
+                    GameState.completedLevels.add(level.id);
+                    if (GameState.unlockedLevel === level.id && level.id < levelsData.length) {
+                        GameState.unlockedLevel++;
+                    }
+                }
+                updateHubProgressBadge();
+
+                const rect = btnElement.getBoundingClientRect();
+                burstPounamuConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                charEl.classList.add('animate-bounce-fast');
+
+                const isLast = GameState.currentQuestionIndex === level.questions.length - 1;
+                showFeedbackBanner('success', currentQ.successMsg, true, isLast);
+                SpeechEngine.speak(currentQ.successMsg, document.getElementById('feedback-banner'), `feedback-${currentQ.conceptId}`);
+            } else {
+                SoundManager.playError();
+
+                const originalClass = btnElement.className;
+                btnElement.className = "game-btn flex-1 bg-rose-600 border-rose-700 text-white font-extrabold text-sm sm:text-lg py-3.5 px-4 sm:py-4 sm:px-5 rounded-2xl sm:rounded-3xl border-4 text-left h-auto min-h-[70px] whitespace-normal break-words leading-snug flex items-center shadow-lg";
+                scheduleSafeTimer(() => {
+                    if (!GameState.hasMasteredCurrentQuestion) {
+                        btnElement.className = originalClass;
+                    }
+                }, 620);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                scheduleSafeTimer(() => {
+                    charEl.classList.remove('error-shake');
+                    if (!GameState.hasMasteredCurrentQuestion) {
+                        charEl.classList.add('animate-float');
+                    }
+                }, 440);
+
+                showFeedbackBanner('hint', currentQ.hint, false, false);
+                SpeechEngine.speak(currentQ.hint, document.getElementById('feedback-banner'), `hint-${currentQ.conceptId}`);
+            }
+        }
+
+        /* Phase 3 Idempotent Self-Paced Advance (Next Inquiry / Complete Stage) */
+        function advanceAfterMastery() {
+            if (!GameState.hasMasteredCurrentQuestion || GameState.hasAdvancedCurrentQuestion || GameState.isTransitioning) return;
+            const level = GameState.currentLevelObj;
+            if (!level) return;
+
+            GameState.hasAdvancedCurrentQuestion = true;
+            GameState.isTransitioning = true;
+            SpeechEngine.stop();
+            SoundManager.playClick();
+
+            const nextBtn = document.getElementById('btn-next-inquiry');
+            if (nextBtn) nextBtn.disabled = true;
+
+            if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                const loader = document.getElementById('loading-overlay');
+                loader.classList.remove('hidden');
+                loader.classList.add('flex');
+                scheduleSafeTimer(() => loader.classList.remove('opacity-0'), 15);
+
+                scheduleSafeTimer(() => {
+                    GameState.currentQuestionIndex++;
+                    loadLevel(level, true);
+                }, 520);
+            } else {
+                GameState.isTransitioning = false;
+                if (level.id === levelsData.length) {
+                    mountSvgTemplate('finale-kakapo', 'svg-kakapo');
+                    const modal = document.getElementById('modal-finale');
+                    modal.classList.remove('hidden');
+                    scheduleSafeTimer(() => document.getElementById('finale-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak("Tino Pai Rawa Atu! You completed all 50 Calculus Field Challenges alongside Kākāpō!");
+                } else {
+                    const modal = document.getElementById('modal-success');
+                    document.getElementById('success-msg').textContent = `${level.title} complete! Ready for your next Aotearoa calculus expedition?`;
+                    modal.classList.remove('hidden');
+                    scheduleSafeTimer(() => document.getElementById('success-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak("Ka pai, Junior Kaitiaki! Expedition complete!");
+                }
+            }
+        }
+
+        function returnToHub() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentScreen = 'hub';
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+
+            document.getElementById('modal-success').classList.add('hidden');
+            document.getElementById('success-box').classList.add('scale-90');
+            document.getElementById('modal-finale').classList.add('hidden');
+            document.getElementById('finale-box').classList.add('scale-90');
+
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function restartJourneyAndResetQa() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.unlockedLevel = 1;
+            GameState.qaUnlockAll = false;
+            GameState.masteredConcepts.clear();
+            GameState.completedLevels.clear();
+
+            const qaBtn = document.getElementById('btn-qa-unlock');
+            if (qaBtn) qaBtn.textContent = '🔓 QA Unlock All: OFF';
+
+            returnToHub();
+        }
+
+        function openEducatorModal() {
+            if (GameState.isTransitioning) return;
+            SpeechEngine.stop();
+            SpeechEngine.populateSelector();
+            const modal = document.getElementById('modal-educator');
+            modal.classList.remove('hidden');
+            scheduleSafeTimer(() => document.getElementById('educator-box').classList.remove('scale-90'), 15);
+        }
+
+        function closeEducatorModal() {
+            SpeechEngine.stop();
+            document.getElementById('educator-box').classList.add('scale-90');
+            scheduleSafeTimer(() => document.getElementById('modal-educator').classList.add('hidden'), 180);
+        }
+
+        /* =========================================================================
+           6. SINGLE-BOUND EVENT LISTENERS & ACCESSIBILITY SHORTCUTS
+           ========================================================================= */
+        window.onload = () => {
+            SpeechEngine.loadVoices();
+            mountSvgTemplate('hub-kakapo-badge', 'svg-kakapo');
+
+            // Permanently unblocked Back button
+            document.getElementById('btn-back').addEventListener('click', () => {
+                SoundManager.playClick();
+                returnToHub();
+            });
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                SoundManager.playClick();
+                returnToHub();
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                SoundManager.playClick();
+                restartJourneyAndResetQa();
+            });
+
+            document.getElementById('btn-reset-hub').addEventListener('click', () => {
+                SoundManager.playClick();
+                restartJourneyAndResetQa();
+            });
+
+            // Self-paced mastery advance button
+            document.getElementById('btn-next-inquiry').addEventListener('click', () => {
+                advanceAfterMastery();
+            });
+
+            // Feedback replay / toggle listen button
+            document.getElementById('btn-listen-feedback').addEventListener('click', () => {
+                const msg = document.getElementById('feedback-text').textContent;
+                if (msg) {
+                    SpeechEngine.toggleSpeak(msg, document.getElementById('feedback-banner'), 'feedback-replay');
+                }
+            });
+
+            // Speech speed cycle button (0.96x -> 0.84x -> 1.08x)
+            document.getElementById('btn-speed').addEventListener('click', (e) => {
+                GameState.speedIndex = (GameState.speedIndex + 1) % SPEED_MODES.length;
+                const mode = SPEED_MODES[GameState.speedIndex];
+                e.currentTarget.textContent = mode.label;
+                e.currentTarget.title = `Speech Pacing: ${mode.name} (${mode.label})`;
+            });
+
+            // Decoupled Sound Effects toggle
+            document.getElementById('btn-sfx').addEventListener('click', () => {
+                SoundManager.toggleSfx();
+            });
+
+            // Decoupled Forest Music toggle
+            document.getElementById('btn-music').addEventListener('click', () => {
+                SoundManager.toggleMusic();
+            });
+
+            // Top-right Read Prompt Aloud toggle
+            document.getElementById('btn-speech').addEventListener('click', () => {
+                if (GameState.currentScreen === 'hub') {
+                    const text = document.getElementById('hub-instruction').textContent;
+                    SpeechEngine.toggleSpeak(text, null, 'hub-prompt');
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+                }
+            });
+
+            // Interactive speech bubble (click + Enter/Space keyboard access)
+            const instructionBox = document.getElementById('instruction-box');
+            const triggerPromptSpeak = () => {
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, instructionBox, `prompt-${q.conceptId}`);
+                }
+            };
+            instructionBox.addEventListener('click', triggerPromptSpeak);
+            instructionBox.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerPromptSpeak();
+                }
+            });
+
+            // Hub QA Unlock All toggle
+            document.getElementById('btn-qa-unlock').addEventListener('click', (e) => {
+                SoundManager.playClick();
+                GameState.qaUnlockAll = !GameState.qaUnlockAll;
+                e.currentTarget.textContent = GameState.qaUnlockAll ? '🔓 QA Unlock All: ON' : '🔓 QA Unlock All: OFF';
+                renderHub();
+            });
+
+            // Educator Notes modal & voice settings
+            document.getElementById('btn-educator').addEventListener('click', openEducatorModal);
+            document.getElementById('btn-close-educator').addEventListener('click', closeEducatorModal);
+
+            document.getElementById('voice-select').addEventListener('change', (e) => {
+                const idx = parseInt(e.target.value, 10);
+                if (!Number.isNaN(idx) && SpeechEngine.voices[idx]) {
+                    SpeechEngine.selectedVoice = SpeechEngine.voices[idx];
+                    SpeechEngine.updateVoiceBadge();
+                }
+            });
+
+            document.getElementById('btn-test-voice').addEventListener('click', () => {
+                const sample = "Kia ora, Junior Kaitiaki! Kākāpō is ready to explore f(x), dy/dx, 60 km/h, 140 m³/s, 100%, and Te Mana o te Wai across Aotearoa.";
+                SpeechEngine.toggleSpeak(sample, null, 'educator-test-voice');
+            });
+
+            // Global keyboard shortcuts: Escape closes Educator modal; Enter advances after mastery
+            document.addEventListener('keydown', (e) => {
+                const eduModal = document.getElementById('modal-educator');
+                if (e.key === 'Escape' && eduModal && !eduModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    closeEducatorModal();
+                    return;
+                }
+                if (e.key === 'Enter' && GameState.currentScreen === 'level' && GameState.hasMasteredCurrentQuestion && !GameState.hasAdvancedCurrentQuestion) {
+                    const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                    if (activeTag !== 'button' && document.activeElement !== instructionBox) {
+                        e.preventDefault();
+                        advanceAfterMastery();
+                    }
+                }
+            });
+
+            renderHub();
+        };
+    </script>
+</body>
+</html>
